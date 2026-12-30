@@ -1,0 +1,121 @@
+{
+  "run_record": 1,
+  "created_at": "2026-11-25T21:30:00Z",
+  "run": {
+    "id": 45704408675,
+    "attempt": 1,
+    "url": "https://github.com/you/project/actions/runs/45704408675",
+    "event": "workflow_dispatch",
+    "triggered_by": "you",
+    "workflow_ref": "you/project/.github/workflows/run.yml@refs/heads/main"
+  },
+  "repo": {
+    "name": "you/project",
+    "commit": "8e0265c578de83f124b436ab7ab75ab31b5597c8",
+    "ref": "refs/heads/main"
+  },
+  "oda": {
+    "version": "beta",
+    "commit": "1dedcbd7b66bff2c0edd7439823e304c510dcb6d"
+  },
+  "profile": {
+    "name": "quick",
+    "config_path": "configs/quick.yml",
+    "config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "config_text": "seed: 0\nn: 100\n"
+  },
+  "dev": false,
+  "reproducibility": {
+    "label": "locked",
+    "reason": "every package came from uv.lock",
+    "lockfile": "uv.lock"
+  },
+  "runner": {
+    "image": "ubuntu-26.04",
+    "image_version": "20261116.202.1",
+    "os": "Linux",
+    "arch": "X64",
+    "python": "3.11.14"
+  },
+  "packages": [
+    {
+      "name": "numpy",
+      "version": "2.3.5",
+      "source": "index",
+      "url": null,
+      "commit": null
+    },
+    {
+      "name": "spikelib",
+      "version": "0.1.0",
+      "source": "git",
+      "url": "https://github.com/you/spikelib",
+      "commit": "a13d6dbfef524cc2475fdec03d569973b914431e"
+    }
+  ],
+  "private_libraries": [
+    {
+      "repo": "you/spikelib",
+      "commit": "a13d6dbfef524cc2475fdec03d569973b914431e"
+    }
+  ],
+  "inputs": {
+    "source": "drive",
+    "count": 1,
+    "total_bytes": 120,
+    "expect_files": [
+      1,
+      10
+    ],
+    "manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files": [
+      {
+        "path": "s1/a.csv",
+        "size": 120,
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ]
+  },
+  "status": "success",
+  "exit_code": 0,
+  "timings": {
+    "stage_seconds": 57.1,
+    "analyze_seconds": 300.2,
+    "command_seconds": 281.0,
+    "record_seconds": 9.4
+  },
+  "outputs": {
+    "files_written": 12,
+    "results_dir": "results/quick/2026-11-25_45704408675",
+    "committed": [
+      {
+        "path": "summary/summary.csv",
+        "size": 900,
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ],
+    "committed_bytes": 900,
+    "archive": {
+      "name": "oda-45704408675",
+      "size_bytes": 4000000,
+      "expires_at": "2027-02-23T21:30:00Z",
+      "excluded": [
+        "**/*.npz"
+      ],
+      "files": [
+        {
+          "path": "log.txt",
+          "size": 40,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ]
+    },
+    "release": null
+  },
+  "warnings": [
+    {
+      "code": "packages_changed",
+      "message": "numpy changed from 2.3.4 to 2.3.5 since the last quick run"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+# ODA's own checks, on every push and pull request (the client on Windows and macOS is ci-os.yml).
+#   tests  the client, both schemas and the toy, on the oldest and newest supported Python
+#   toy    the toy project from its own lockfile, as a user's first run would install it
+#   wheel  the built client carries both schemas
+#   lint   every workflow passes actionlint, which checks what GitHub itself refuses
+name: ci
+on:
+  push:
+  pull_request:
+permissions: {}
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: tests, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      # uv at the version analyze pins, for the install tests (tests/test_install.py).
+      - run: python -m pip install -q -e "client[test]" numpy matplotlib uv==0.11.32
+      - run: python -m pytest -q tests
+  toy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -q uv==0.11.32 ./client
+      - name: Validate the toy's oda.yml (problems appear as annotations)
+        run: python -m oda validate --format github examples/toy/oda.yml
+      - name: Install from the lock and run the quick profile, headless, input closed
+        working-directory: examples/toy
+        env:
+          MPLBACKEND: Agg
+        run: |
+          uv sync --locked
+          uv run --locked python run.py --out "$RUNNER_TEMP/out" --config configs/quick.yml < /dev/null
+          find "$RUNNER_TEMP/out" -type f | sort
+  wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Build, install outside the repo, and load both schemas from the package
+        run: |
+          python -m pip install -q build
+          python -m build -q --wheel -o "$RUNNER_TEMP/dist" client
+          python -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/v/bin/python" -c '
+          import oda, oda.validate as v
+          assert "site-packages" in oda.__file__, oda.__file__
+          assert v.load_schema("oda")["title"] and v.load_schema("run_record")["title"]
+          print("both schemas load from", oda.__file__)'
+      - name: The copies oda init writes, from the installed wheel, equal their sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/k3" && cd "$RUNNER_TEMP/k3"
+          "$RUNNER_TEMP/v/bin/python" - "$GITHUB_WORKSPACE" <<'PY'
+          import sys
+          from pathlib import Path
+          from oda import vendor
+          R = Path(sys.argv[1])
+          src = vendor.Sources()
+          assert src.checkout is None, src.checkout
+          sha = src.commit().split()[0]
+          assert len(sha) == 40, sha
+          out = Path("r"); vendor.write(out); vendor.write_starter(out)
+          bad = []
+          for s, d in vendor.WORKFLOWS.items():
+              n = len(vendor.header("x").splitlines())
+              parts = (out / ".github/workflows" / d).read_text().split("\n", n)
+              head, got = parts[:n], parts[n]
+              want = (R / ".github/workflows" / s).read_text()
+              for a, b in vendor.WORKFLOWS.items():
+                  want = want.replace(f"./.github/workflows/{a}", f"./.github/workflows/{b}")
+              if got != want or sha not in head[0]:
+                  bad.append(d)
+          bad += [p.name for p in (R / "client/src/oda").glob("*.py") if (out / ".oda/src/oda" / p.name).read_bytes() != p.read_bytes()]
+          bad += [f for f in ("pyproject.toml", "uv.lock", "run.py") if (out / f).read_bytes() != (R / "examples/toy" / f).read_bytes()]
+          assert not bad, bad
+          print("copies match their sources at", src.commit())
+          PY
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          python -m pip install -q actionlint-py==1.7.12.25
+          actionlint -shellcheck=

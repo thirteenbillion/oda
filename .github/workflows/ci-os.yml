@@ -1,0 +1,37 @@
+# ODA's client on Windows and macOS, only when the client or its tests change:
+# a macOS runner minute bills as 10 and a Windows one as 2, so running this on every push
+# (docs included) cost more than everything else in ci.yml together.
+name: ci-os
+on:
+  push:
+    paths: ["client/**", "schema/**", "tests/test_client.py", "tests/test_deps.py", "tests/test_oda_schema.py",
+            "tests/test_globs.py", ".github/workflows/ci-os.yml"]
+  pull_request:
+    paths: ["client/**", "schema/**", "tests/test_client.py", "tests/test_deps.py", "tests/test_oda_schema.py",
+            "tests/test_globs.py", ".github/workflows/ci-os.yml"]
+permissions: {}
+concurrency:
+  group: ci-os-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  client:
+    # The client's tests on Windows and macOS too, with a
+    # fake gh (tests/test_client.py). The workflow-side modules are Linux-only and tested above.
+    name: client, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -q -e "client[test]"
+      - run: python -m pytest -q tests/test_client.py tests/test_deps.py tests/test_oda_schema.py tests/test_globs.py

@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+# On PyPI as odaflow (oda and oda-client were taken); the command is `oda`.
+name = "odaflow"
+version = "1.0.1"
+description = "Unattended data analysis on GitHub Actions: the oda client"
+requires-python = ">=3.11"
+license = "PolyForm-Noncommercial-1.0.0"
+# uv makes and checks lockfiles for oda init and oda lock, on every OS, with nothing else installed.
+dependencies = ["pyyaml>=6", "jsonschema>=4.18", "uv>=0.11"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+oda = "oda.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oda"]
+
+# The schemas live once, in the repo's schema/ folder, and ship inside the package.
+[tool.hatch.build.targets.wheel.force-include]
+"../LICENSE.md" = "oda/LICENSE.md"
+"../schema/oda.v1.json" = "oda/schema/oda.v1.json"
+"../schema/run_record.v1.json" = "oda/schema/run_record.v1.json"
+# What oda init copies into a project (oda/vendor.py): ODA's workflows, its hashed
+# requirements, and the toy project as a starter. hatch_build.py adds SOURCE, the commit.
+"../.github/workflows/run.yml" = "oda/_vendor/workflows/run.yml"
+"../.github/workflows/stage.yml" = "oda/_vendor/workflows/stage.yml"
+"../.github/workflows/analyze.yml" = "oda/_vendor/workflows/analyze.yml"
+"../.github/workflows/record.yml" = "oda/_vendor/workflows/record.yml"
+"../.github/workflows/analyses.yml" = "oda/_vendor/workflows/analyses.yml"
+"requirements-oda.txt" = "oda/_vendor/requirements-oda.txt"
+"../examples/toy/oda.yml" = "oda/_vendor/starter/oda.yml"
+"../examples/toy/run.py" = "oda/_vendor/starter/run.py"
+"../examples/toy/pyproject.toml" = "oda/_vendor/starter/pyproject.toml"
+"../examples/toy/uv.lock" = "oda/_vendor/starter/uv.lock"
+"../examples/toy/configs/quick.yml" = "oda/_vendor/starter/configs/quick.yml"
+"../examples/toy/configs/full.yml" = "oda/_vendor/starter/configs/full.yml"
+# The oda skill, copied into each project's .claude/skills/oda/; its fonts are oda/fonts.
+"../skills/oda/SKILL.md" = "oda/_vendor/skill/SKILL.md"
+"../skills/oda/references" = "oda/_vendor/skill/references"
+"../skills/oda/scripts" = "oda/_vendor/skill/scripts"
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.hatch.build.targets.sdist.force-include]
+"../schema/oda.v1.json" = "src/oda/schema/oda.v1.json"
+"../schema/run_record.v1.json" = "src/oda/schema/run_record.v1.json"

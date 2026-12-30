@@ -1,0 +1,23 @@
+# The ODA toy project: a synthetic calibration curve, fitted and plotted.
+# It needs no data folder, so its first run works with nothing set up.
+oda: 1
+name: oda-toy
+
+run:
+  command: python run.py --out {out} --config {config}
+  python: "3.11"
+  install: uv.lock
+  timeout_minutes: 10
+
+profiles:
+  quick:
+    config: configs/quick.yml
+  full:
+    config: configs/full.yml
+
+data:
+  source: none
+
+outputs:
+  commit: ["summary/**", "figures/*.png", "report.md"]
+  archive_exclude: ["**/*.npz"]

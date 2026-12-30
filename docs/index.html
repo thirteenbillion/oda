@@ -1,0 +1,1298 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Introduction to ODA</title>
+<meta name="claude:search" content="A complete introduction to ODA (online data analysis) 1.0.1 by Andrew Yang: what it is, why, what it does, setting it up (including Google accounts and lab ownership), using it from Claude, a browser or a phone, how its three jobs keep secrets away from analysis code, run records and reproducibility labels, security and where data goes, limits and costs, troubleshooting, FAQ and a full reference.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0a0d18);
+  --fg: light-dark(#0b0c12, #e8ebf6);
+  --muted: light-dark(#3f4557, #b4bbd2);
+  --line: light-dark(#c8d0ea, #2b3459);
+  --zone: light-dark(#eef2ff, #121a34);
+  --zone2: light-dark(#f7f8fd, #0f1428);
+  --accent: light-dark(#1240e0, #8aa2ff);
+  --accent-soft: light-dark(#dbe4ff, #1c2b63);
+  --strip: #1240e0;
+  --strip-fg: #ffffff;
+  --warn: light-dark(#a54a07, #f2b866);
+  --warn-soft: light-dark(#fff0dd, #3a2912);
+  --ok: light-dark(#15773a, #6fd696);
+  --ok-soft: light-dark(#e2f4e8, #10301f);
+  --code-bg: light-dark(#f2f4fb, #10162e);
+  --sans: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --head: "Space Grotesk", Inter, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter-l: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 var(--sans)}
+a{color:var(--accent);text-underline-offset:2px}
+.strip{background:var(--strip);color:var(--strip-fg);padding:56px var(--gutter-r) 44px var(--gutter-l)}
+.strip .in{max-width:1240px;margin:0 auto}
+.strip h1{font:600 clamp(34px,6vw,58px)/1.05 var(--head);margin:0 0 14px;letter-spacing:-.01em}
+.strip p{margin:0;max-width:62ch;font-size:18px;line-height:1.5}
+.strip .meta{margin-top:18px;font-size:15px;opacity:.92}
+.strip a{color:#fff}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  overflow-x:auto;white-space:nowrap;padding:10px var(--gutter-r) 10px var(--gutter-l);scrollbar-width:thin}
+nav.scroll .in{max-width:1240px;margin:0 auto;display:flex;gap:6px}
+nav.scroll a{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--zone);color:var(--fg);
+  text-decoration:none;font-size:14px;font-weight:500;flex:none}
+nav.scroll a:hover{background:var(--accent-soft)}
+main{padding:0 var(--gutter-r) 64px var(--gutter-l)}
+.wrap{max-width:1240px;margin:0 auto}
+section{padding-top:44px;scroll-margin-top:56px}
+h2{font:600 clamp(26px,3.6vw,36px)/1.15 var(--head);margin:0 0 16px;letter-spacing:-.005em}
+h3{font:600 21px/1.25 var(--head);margin:34px 0 10px}
+h4{font:600 17px/1.3 var(--sans);margin:22px 0 6px}
+p,ul,ol{max-width:70ch}
+p{margin:0 0 14px}
+ul,ol{padding-left:1.3em;margin:0 0 14px}
+li{margin:3px 0}
+.lead{font-size:18.5px;line-height:1.55}
+.muted{color:var(--muted)}
+.small{font-size:14.5px}
+code{font:0.9em/1.4 var(--mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font:14px/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+  padding:14px 16px;overflow-x:auto;margin:0 0 16px;max-width:100%}
+pre code{background:none;padding:0;overflow-wrap:normal;font-size:inherit}
+.c{color:var(--muted)}
+.zone{background:var(--zone);border-radius:12px;padding:20px 22px;margin:18px 0}
+.zone > :last-child{margin-bottom:0}
+.zone h3:first-child,.zone h4:first-child{margin-top:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:16px 0}
+.card{background:var(--zone);border-radius:12px;padding:16px 18px}
+.card h4{margin-top:0}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps > li{counter-increment:s;position:relative;padding-left:40px;margin:0 0 12px}
+.steps > li::before{content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;
+  background:var(--accent-soft);color:var(--fg);font:600 14px/27px var(--sans);text-align:center}
+.tw{overflow-x:auto;margin:14px 0 20px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--zone);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code,th code{white-space:normal}
+td:first-child code{white-space:nowrap}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 22px;margin:0}
+.gl div{margin:4px 0}
+.gl dt{font-weight:600}
+.gl dd{margin:0;color:var(--fg)}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.tw.wide table{min-width:720px}
+.fig{margin:20px 0 26px}
+.fig .sv{background:var(--zone2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.fig svg{display:block;width:100%;height:auto;max-width:1060px;margin:0 auto}
+.fig .dn svg{max-width:460px}
+.fig .dn{display:none}
+@media (max-width:819px){.fig .dw{display:none}.fig .dn{display:block}}
+@media (max-width:560px){.fig .sv{padding:6px 2px}.fig .dn .d .mono{font-size:14px}.fig .dn .d .s{font-size:14.2px}}
+.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:80ch}
+.d text{fill:var(--fg);font-family:var(--sans);font-size:15px}
+.d .h{font-family:var(--head);font-weight:600;font-size:17px}
+.d .s{font-size:14px;fill:var(--muted)}
+.d .mono{font-family:var(--mono);font-size:13.5px}
+.d .b{fill:var(--zone);stroke:var(--line);stroke-width:1.5}
+.d .ba{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.d .bw{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+.d .bo{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+.d .bg{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 5}
+.d .ln{stroke:var(--fg);stroke-width:1.6;fill:none}
+.d .la{stroke:var(--accent);stroke-width:1.8;fill:none}
+.d .lw{stroke:var(--warn);stroke-width:1.8;fill:none}
+.d .dash{stroke-dasharray:6 5}
+.d .mk{fill:var(--fg)}
+.d .mka{fill:var(--accent)}
+.d .mkw{fill:var(--warn)}
+.d .lane{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 5}
+.d .wt{fill:var(--warn)}
+.d .ot{fill:var(--ok)}
+.d .at{fill:var(--accent)}
+.chat{border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin:16px 0;max-width:78ch}
+.chat p{margin:10px 0;display:grid;grid-template-columns:4.6em 1fr;gap:10px}
+.chat .who{font-weight:600}
+.chat .you .who{color:var(--accent)}
+.note{border-left:0;background:var(--zone);border-radius:10px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.faq h4{margin-top:20px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;max-width:78ch}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-size:14px;color:var(--muted)}
+@media (max-width:560px){
+  body{font-size:16px}
+  .strip{padding-top:40px;padding-bottom:32px}
+  .zone{padding:16px}
+  th,td{padding:8px 9px}
+  table{font-size:14.5px}
+  td code,th code{white-space:normal}
+  td:first-child code{white-space:nowrap}
+  nav.scroll{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+}
+.toc-print{display:none}
+@media print{
+  :root{color-scheme:light}
+  @page{size:A4}
+  body{font-size:10.5pt;line-height:1.5;background:#fff;color:#000;orphans:3;widows:3}
+  nav.scroll{display:none}
+  .strip{padding:24px 0 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{padding:0}
+  section{padding-top:16px}
+  h2{break-after:avoid;font-size:21pt}
+  section{break-before:page}
+  .toc-print{display:block;padding:8px 0 0}
+  .toc-print h2{font-size:17pt;margin:18px 0 10px}
+  .toc-print ol{list-style:none;padding:0;margin:0;max-width:none}
+  .toc-print li{display:flex;align-items:baseline;margin:0;padding:1px 0;break-inside:avoid}
+  .toc-print li a{color:#000}
+  .toc-print li .lead{flex:1;border-bottom:1px dotted #8a90a3;margin:0 6px;transform:translateY(-3px)}
+  .toc-print li .pg{font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+  .toc-print li.l2{font-weight:600;margin-top:7px;break-after:avoid}
+  .toc-print li.l3{padding-left:1.7em;font-size:.94em}
+  table.keep{break-inside:avoid}
+  .tw:has(table.keep){break-inside:avoid}
+  figcaption{break-before:avoid}
+  h3 + p, h4 + p{break-before:avoid}
+
+  #security .grid .card{break-inside:auto}
+  h3,h4{break-after:avoid}
+  .fig,.card,.note,tr,.short{break-inside:avoid}
+  thead{display:table-header-group}
+  .fig .dw{display:block!important}.fig .dn{display:none!important}
+  .tw{overflow:visible}
+  .tw.wide table{min-width:0}
+  td code,th code{white-space:normal}
+  td:first-child code{white-space:nowrap;font-size:.85em}
+  pre{white-space:pre-wrap;overflow:visible}
+  pre.long{break-inside:auto}
+  a{color:#0b2fb0;text-decoration:none}
+  p,ul,ol{max-width:none}
+  details > summary{display:none}
+  .zone,.card,th,.fig .sv,pre,code,.note{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<header class="strip">
+  <div class="in">
+    <h1>Introduction to ODA</h1>
+    <p>O.D.A. (online data analysis).<br>Run your own analysis code on GitHub's cloud computers, unattended, on data fetched from wherever it already lives. Ask for it from a Claude chat, a browser, or your phone.</p>
+    <p class="meta">Version 1.0.1 · Andrew Yang · 30 December 2026 · <a href="https://github.com/thirteenbillion/oda">github.com/thirteenbillion/oda</a></p>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <div class="in">
+    <a href="#start">1 What is ODA?</a>
+    <a href="#why">2 Why</a>
+    <a href="#features">3 What can it do?</a>
+    <a href="#setup">4 Setting up ODA</a>
+    <a href="#using">5 Using ODA</a>
+    <a href="#how">6 How ODA works</a>
+    <a href="#results">7 What ODA records</a>
+    <a href="#security">8 Security and data</a>
+    <a href="#limits">9 Limits and costs</a>
+    <a href="#failing">10 Troubleshooting</a>
+    <a href="#faq">11 FAQ</a>
+    <a href="#reference">12 Reference</a>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- 1 -->
+<section id="start">
+<h2>1. What is ODA?</h2>
+<p class="lead">You describe an analysis in a Claude chat. ODA runs your code on GitHub's computers against your data folder, then saves the results, the exact script(s) used, and a record of what ran into your own private GitHub repository. After submitting your request, you can close the laptop/mobile device and review the results later from any device.</p>
+
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 1000 330" role="img" aria-label="You send a request from a phone or laptop through Claude; GitHub's runners stage the data, run the analysis and record the results; results come back to your repository and to you. Your data folder feeds the stage job, read-only.">
+<defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mka" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="la" d="M880,118 V44 H95 V118" marker-end="url(#h1a)"/>
+<text x="487" y="34" text-anchor="middle" class="at">read results and figures later, from any device</text>
+<rect class="b" x="20" y="120" width="150" height="96" rx="10"/>
+<text x="95" y="152" text-anchor="middle" class="h">You</text>
+<text x="95" y="176" text-anchor="middle" class="s">phone or laptop</text>
+<text x="95" y="196" text-anchor="middle" class="s">close it any time</text>
+<path class="ln" d="M170,168 H206" marker-end="url(#h1)"/>
+<rect class="b" x="208" y="120" width="180" height="96" rx="10"/>
+<text x="298" y="152" text-anchor="middle" class="h">Claude</text>
+<text x="298" y="176" text-anchor="middle" class="s">saves a script and</text>
+<text x="298" y="196" text-anchor="middle" class="s">starts a run (or you tap Run)</text>
+<path class="ln" d="M388,168 H424" marker-end="url(#h1)"/>
+<rect class="bg" x="426" y="88" width="330" height="160" rx="12"/>
+<text x="591" y="110" text-anchor="middle" class="s">GitHub's runners, three fresh machines</text>
+<rect class="bw" x="438" y="124" width="96" height="88" rx="8"/>
+<text x="486" y="160" text-anchor="middle" class="h">stage</text>
+<text x="486" y="184" text-anchor="middle" class="s">fetch data</text>
+<rect class="bo" x="543" y="124" width="96" height="88" rx="8"/>
+<text x="591" y="160" text-anchor="middle" class="h">analyze</text>
+<text x="591" y="184" text-anchor="middle" class="s">your code</text>
+<rect class="ba" x="648" y="124" width="96" height="88" rx="8"/>
+<text x="696" y="160" text-anchor="middle" class="h">record</text>
+<text x="696" y="184" text-anchor="middle" class="s">save results</text>
+<path class="ln" d="M534,168 H541" marker-end="url(#h1)"/>
+<path class="ln" d="M639,168 H646" marker-end="url(#h1)"/>
+<path class="ln" d="M756,168 H792" marker-end="url(#h1)"/>
+<rect class="ba" x="794" y="120" width="186" height="96" rx="10"/>
+<text x="887" y="150" text-anchor="middle" class="h">Your private repo</text>
+<text x="887" y="174" text-anchor="middle" class="s">results, figures, script,</text>
+<text x="887" y="194" text-anchor="middle" class="mono">run_record.json</text>
+<rect class="b" x="404" y="270" width="164" height="48" rx="10"/>
+<text x="486" y="292" text-anchor="middle" class="h">Data folder</text>
+<text x="486" y="310" text-anchor="middle" class="s">Drive, OneDrive, S3...</text>
+<path class="lw" d="M486,270 V214" marker-end="url(#h1)"/>
+<text x="496" y="250" class="wt">read-only</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 552" role="img" aria-label="One run: you ask from a phone or laptop, Claude saves a script and starts a run, three GitHub computers fetch the data, run your code and save the results to your repository."><defs><marker id="n1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><defs><marker id="n1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mka" d="M0,0L10,5L0,10z"/></marker></defs><defs><marker id="n1w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkw" d="M0,0L10,5L0,10z"/></marker></defs><rect class="b" x="20" y="10" width="300" height="64" rx="9"/><text x="34" y="34" class="h">You, on a phone or laptop</text><text x="34" y="56" class="s">close it once the run has started</text><path class="ln" d="M170,74V100" marker-end="url(#n1)"/><rect class="b" x="20" y="102" width="300" height="64" rx="9"/><text x="34" y="126" class="h">Claude</text><text x="34" y="148" class="s">saves a script and starts a run</text><path class="ln" d="M170,166V192" marker-end="url(#n1)"/><rect class="bg" x="10" y="194" width="320" height="252" rx="12"/><text x="24" y="216" class="s">three temporary GitHub computers</text><rect class="bw" x="24" y="228" width="190" height="56" rx="9"/><text x="38" y="252" class="h">stage</text><text x="38" y="274" class="s">fetches your data</text><rect class="b" x="240" y="228" width="82" height="56" rx="9"/><text x="281.0" y="252" text-anchor="middle" class="h">Data</text><text x="281.0" y="274" text-anchor="middle" class="s">folder</text><path class="lw" d="M240,256H216" marker-end="url(#n1w)"/><text x="281" y="304" text-anchor="middle" class="s wt">read-only</text><path class="ln" d="M119,284V304" marker-end="url(#n1)"/><rect class="bo" x="24" y="306" width="190" height="56" rx="9"/><text x="38" y="330" class="h">analyze</text><text x="38" y="352" class="s">runs your code</text><path class="ln" d="M119,362V382" marker-end="url(#n1)"/><rect class="ba" x="24" y="384" width="190" height="56" rx="9"/><text x="38" y="408" class="h">record</text><text x="38" y="430" class="s">saves the results</text><path class="ln" d="M119,440V474" marker-end="url(#n1)"/><rect class="ba" x="20" y="476" width="300" height="64" rx="9"/><text x="34" y="500" class="h">Your private repo</text><text x="34" y="522" class="s">results, figures, script, run record</text><path class="la" d="M320,508H352V42H322" marker-end="url(#n1a)"/><text transform="translate(368,275) rotate(-90)" text-anchor="middle" class="s at">read results later, from any device</text></svg></div>
+<figcaption>One run uses three temporary GitHub computers in turn: the first fetches your data, the second runs your analysis, the third saves the results. The key that opens your data folder only ever reaches the first, and only the third can save anything to your repository.</figcaption>
+</figure>
+
+<div class="zone">
+<h3>Prerequisites</h3>
+<ul>
+<li>A <strong>GitHub account</strong> (free tier is enough). Each project gets its own new, empty, private <a href="#glossary">repository</a>, which ODA can create for you, in your own account or a lab organization.</li>
+<li>For data in Google Drive, a <a href="#glossary">service account</a> (a robot Google identity that can only read folders you share with it), set up once, with your data folder shared to it. Data in other storage uses an <a href="#rclone">rclone remote</a> instead; analyses with no data need neither.</li>
+<li><strong>Claude</strong>, ideally <a href="#glossary">Claude Code</a>, which needs a paid Claude plan that includes it. ODA itself does not need Claude: a button on GitHub and the <code>oda</code> command start runs by themselves.</li>
+</ul>
+<p>Then choose one of three <a href="#setup">setup routes</a>: say "Set up ODA for a new project" to Claude Code on your computer (A); use the <a href="https://github.com/thirteenbillion/oda-template">template</a> in a browser, the only route that works from a phone (B); or type the commands yourself in a terminal (C). Budget 30 minutes the first time and 10 for each later project. Setup ends with a test that fetches your data and counts the files, then a first example run that saves a figure.</p>
+</div>
+
+<div class="zone" id="glossary">
+<h3>Words you will see</h3>
+<dl class="gl">
+<div><dt>Repository (repo)</dt><dd>A project folder on GitHub that keeps every version of every file. Yours is private.</dd></div>
+<div><dt>Commit</dt><dd>One saved change to a repository, with a message and an ID that never changes.</dd></div>
+<div><dt>Run</dt><dd>One execution of your analysis on GitHub's computers, from fetching the data to saving the results.</dd></div>
+<div><dt>Dry run</dt><dd>A test run that fetches the data and counts the files, and runs nothing else.</dd></div>
+<div><dt>Runner, job</dt><dd>A runner is a temporary GitHub computer, wiped afterwards. Each run has three jobs on three runners: <strong>stage</strong> (fetch), <strong>analyze</strong> (your code), <strong>record</strong> (save).</dd></div>
+<div><dt>Profile</dt><dd>A named way to run the project's main analysis, such as <code>quick</code> or <code>full</code>, set in <code>oda.yml</code>.</dd></div>
+<div><dt><code>oda.yml</code></dt><dd>The project's settings file: what to fetch, how to run, what to keep.</dd></div>
+<div><dt>Service account, key</dt><dd>A robot Google identity that can only read folders shared with it. Its key is a small file that lets the stage job log in as it.</dd></div>
+<div><dt>Secret</dt><dd>A value stored encrypted in the repository's settings (such as that key), handed only to the stage job.</dd></div>
+<div><dt>Claude Code, claude.ai</dt><dd>Claude Code is Claude that can work with files and commands: on your computer, on the web, or in the Claude mobile app. claude.ai is the ordinary chat.</dd></div>
+<div><dt>Skill, connector</dt><dd>The oda skill teaches Claude how ODA works. A connector lets a claude.ai chat read (or write to) GitHub.</dd></div>
+<div><dt>Run record, label</dt><dd><code>run_record.json</code>, saved with every run, says what ran on what. Its label says whether the software was pinned exactly: <code>locked</code>, <code>recorded</code>, or <code>dev</code>.</dd></div>
+</dl>
+</div>
+
+<div class="zone">
+<h3>Where to start</h3>
+<div class="grid" style="margin:8px 0 0">
+<div><h4>Using ODA for your own data</h4><p>Sections 1 to 5, then <a href="#failing">10</a> when something fails. Section 3's list and section 5's chat example show what daily use looks like.</p></div>
+<div><h4>Deciding whether a lab should use it</h4><p>The summary below, then <a href="#cite">citing results</a> in section 7, <a href="#security">8</a>, <a href="#limits">9</a> and the <a href="#faq-labs">FAQ for labs</a>.</p></div>
+<div><h4>Writing analysis code</h4><p>Sections <a href="#how">6</a>, <a href="#results">7</a> and the <a href="#reference">reference</a>.</p></div>
+<div><h4>Reviewing security</h4><p>Sections <a href="#how">6</a>, <a href="#security">8</a>, and the run internals in the <a href="#internals">reference</a>.</p></div>
+</div>
+</div>
+
+<div class="zone">
+<h3>For supervisors</h3>
+<ul>
+<li><strong>Cost:</strong> runs spend GitHub Actions minutes from whichever account or organization owns the repository; private repositories on GitHub's free plan include 2,000 a month, and a small run uses about 1 to 3. Claude Code needs a paid Claude plan that includes it. <a href="#costs">Details</a>.</li>
+<li><strong>Ownership:</strong> results live in the project's repository, which can belong to a lab GitHub organization from the start or a personal account; the Google service account can belong to a lab or institutional account, so nothing depends on one student. <a href="#lab">Details</a>.</li>
+<li><strong>Data:</strong> read-only access, copied to GitHub's computers only for the run; results stored in a private repository. Check data-use agreements first. Analysis code never sees the data key, but it does see the data. <a href="#security">Details</a>.</li>
+<li><strong>Citability:</strong> each run records its code commit, packages, and input fingerprints; <code>locked</code> runs pin every Python package, and the inputs must be kept separately for a result to be checkable later. <a href="#cite">Details</a>.</li>
+<li><strong>License:</strong> free for any noncommercial purpose, including universities and public research; commercial use needs permission. <a href="#licence">Details</a>.</li>
+</ul>
+</div>
+</section>
+
+<!-- 2 -->
+<section id="why">
+<h2>2. Why ODA</h2>
+<p>I built ODA out of a frustration with the unbearable slowness of modern data analysis. The 21st-century scientist can collect large datasets at great scale, yet still spends much time working out how to handle, format, port, process, and/or finally analyze them. Meanwhile, large language models have made the natural-language-to-machine interface far more accessible. All scientists deserve a J.A.R.V.I.S.-like assistant (Just A Rather Very Intelligent System, see Iron Man). ODA is an early attempt of that user experience for research-grade, auditable data analysis: Claude, connected to where your raw data lives, to your analysis code, and to a repository that keeps everything, under access rules you control.</p>
+<p>Whereas previous workflows might set aside whole days for analysis, ODA makes analysis something you can do on the go. Here are some real examples from ODA users measuring fast-scan cyclic voltammetry (FSCV) on electrochemical sensors:</p>
+<div class="grid">
+<div class="card"><h4>In the lab, at the potentiostat</h4><p class="muted small">"I wonder what the background-subtracted peak current shapes look like."</p><p>"Give me a figure of today's background-subtracted peaks across the full anodic sweep range, one panel per device-channel, color traces by dose. Show each dose trace as the mean of replicates with bands."</p><p class="small muted">Today's files must have synced to the Drive folder first.</p></div>
+<div class="card"><h4>While on a run outside</h4><p class="muted small">"I forgot what devices I've measured and wonder what their sensitivity over time looks like."</p><p>"Give me a list of devices measured in the dataset. Then extract each channel's sensitivity over time and give me a figure of sensitivity versus timepoint."</p></div>
+<div class="card"><h4>In the shower</h4><p class="muted small">"I wonder if there is a better way to define and extract sensitivity at scale, given non-ideal peak shapes and many confounding variables."</p><p>"Test several different methods for extracting sensitivity and compare their performance using last month's dataset. Summarize poor channel-timepoints into a separate figure for my review."</p></div>
+</div>
+<p>You could certainly get some of these functionalities by giving a chatbot access to your files and asking it to do everything in the chat. What ODA adds is a ready-made framework that organizes and preserves that work while handling the back end: fetching data without exposing its key, a fixed place for every result, a record of exactly what ran, and work that carries across devices and chats. Think of it as a private virtual core facility at your command.</p>
+<p><strong>What ODA 1.0 is not.</strong> It runs on GitHub's standard cloud computers: no GPUs, and no single job longer than about six hours (<a href="#limits">section 9</a>). It is not real-time: a dashboard for live data during a measurement better belongs to the instrument's software. Most requests are light and come back within several minutes.</p>
+</section>
+
+<!-- 3 -->
+<section id="features">
+<h2>3. What can it do?</h2>
+<div class="grid">
+<div class="card"><h4>New data is picked up by itself</h4><p>Every run lists and fetches the folder's current contents, so a run tomorrow includes today's uploads. It fetches only files matching the project's patterns. When an expected file count is set (the template and the Drive starter set one), a run fails rather than silently analyzing a folder whose count leaves that range.</p></div>
+<div class="card"><h4>Claude decides where the work happens</h4><p>Small questions (a statistic, a filter, one session's traces) are answered in the chat. Anything long, over the whole dataset, or that someone will rely on becomes a saved script that runs on GitHub. Claude asks only questions that change the answer. Speech input is the Claude app's own feature.</p></div>
+<div class="card"><h4>Runs entirely in the cloud</h4><p>Once a run has started, your device can be off; the run carries on. If Claude was waiting in a chat to report back, that reply stops, and any later chat picks up the results from the repository. Setup is the exception: it needs a computer, or a browser on the template route.</p></div>
+<div class="card"><h4>Results and how they were made are saved together</h4><p>Each run saves its results, its figures, and a run record naming the code commit, every installed package, every input file's fingerprint, and a reproducibility label. A chat-saved analysis also keeps a copy of the exact script that ran.</p></div>
+<div class="card"><h4>Publication-style figures</h4><p>Every figure file a run writes is saved to the repository, within size limits. When Claude writes the analysis it follows ODA's figure guidance, based on Nature's specifications: a 300 dpi PNG and a vector PDF, a bundled Helvetica-like font, and the plotted numbers beside each figure so a chat can redraw it. You can ask for any other style.</p></div>
+<div class="card"><h4>Human in the loop, as much as you want</h4><p>Follow-ups continue across chats, because the repository is the memory. You can be notified when a run finishes, and you can ask for a schedule in plain words ("update a running summary figure at the start of each month").</p></div>
+<div class="card"><h4>Raw files into a chat</h4><p>A <a href="#fetch">fetch</a> copies exactly the files you name from the data folder, unchanged, into a GitHub release that Claude brings into the conversation: up to 1,000 files and 1,000 MB, in about two minutes.</p></div>
+<div class="card"><h4>More than one folder, more than Drive</h4><p>Up to eight data folders per project. If not using Google Drive, one rclone remote: OneDrive, Dropbox, S3 and S3-like buckets, SFTP, WebDAV, Box (admin-approved app only) and about 70 more. Small data can live in the repository itself.</p></div>
+<div class="card"><h4>Your own code, public or private</h4><p>Any public Python package; your own private packages, used at an exact locked version; and your own repositories of loose scripts, at their latest or a pinned commit. Up to four private repositories per project, read through read-only keys.</p></div>
+<div class="card"><h4>Honest reproducibility labels</h4><p>Every run is labeled <code>locked</code> (every Python package pinned), <code>recorded</code> (versions listed but not all pinned) or <code>dev</code> (exploratory; do not cite), with the reason in one sentence. <a href="#labels">What each label means</a>.</p></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section id="setup">
+<h2>4. Setting up ODA</h2>
+<p>Setup has two parts: <strong>once per person or lab</strong> (a Google service account, about 20 minutes) and <strong>once per project</strong> (about 10 minutes). Each project gets its own new, empty, private repository: <code>oda init</code> refuses a repository that already holds anything beyond a new repository's README, license, <code>.gitignore</code>, and <code>.gitattributes</code>. Bring existing code in afterwards (<a href="#libraries">below</a>).</p>
+
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 1000 400" role="img" aria-label="Choosing a setup route: first where the data is (Google Drive needs a service account, other storage an rclone remote, no data nothing), then what you can use: Claude Code on a computer is route A, only a browser or phone route B, a terminal route C.">
+<defs><marker id="h5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bo" x="20" y="150" width="180" height="80" rx="10"/>
+<text x="110" y="184" text-anchor="middle" class="h">Where is</text><text x="110" y="206" text-anchor="middle" class="h">your data?</text>
+<path class="ln" d="M200,190 C230,190 230,70 256,70" marker-end="url(#h5)"/>
+<path class="ln" d="M200,190 H256" marker-end="url(#h5)"/>
+<path class="ln" d="M200,190 C230,190 230,310 256,310" marker-end="url(#h5)"/>
+<rect class="b" x="258" y="30" width="262" height="80" rx="10"/>
+<text x="274" y="56" class="h">Google Drive</text>
+<text x="274" y="78" class="s">service account and key, once;</text>
+<text x="274" y="98" class="s">share the folder as Viewer</text>
+<rect class="b" x="258" y="150" width="262" height="80" rx="10"/>
+<text x="274" y="176" class="h">Other storage</text>
+<text x="274" y="198" class="s">rclone on a computer once:</text>
+<text x="274" y="218" class="s">rclone config, rclone lsd</text>
+<rect class="b" x="258" y="270" width="262" height="80" rx="10"/>
+<text x="274" y="296" class="h">No data, or a few MB</text>
+<text x="274" y="318" class="s">nothing to set up:</text>
+<text x="274" y="338" class="s">source none, or repo</text>
+<path class="ln" d="M520,70 C548,70 548,180 568,182" marker-end="url(#h5)"/>
+<path class="ln" d="M520,190 H568" marker-end="url(#h5)"/>
+<path class="ln" d="M520,310 C548,310 548,200 568,198" marker-end="url(#h5)"/>
+<rect class="bo" x="570" y="150" width="170" height="80" rx="10"/>
+<text x="655" y="184" text-anchor="middle" class="h">What can</text><text x="655" y="206" text-anchor="middle" class="h">you use?</text>
+<path class="ln" d="M740,190 C764,190 764,70 786,70" marker-end="url(#h5)"/>
+<path class="ln" d="M740,190 H786" marker-end="url(#h5)"/>
+<path class="ln" d="M740,190 C764,190 764,310 786,310" marker-end="url(#h5)"/>
+<rect class="ba" x="788" y="30" width="192" height="80" rx="10"/>
+<text x="804" y="56" class="h">A. Claude Code</text>
+<text x="804" y="78" class="s">on your computer: say</text>
+<text x="804" y="98" class="s">"Set up ODA"</text>
+<rect class="ba" x="788" y="150" width="192" height="80" rx="10"/>
+<text x="804" y="176" class="h">B. Only a browser</text>
+<text x="804" y="198" class="s">template and secrets;</text>
+<text x="804" y="218" class="s">the phone route</text>
+<rect class="ba" x="788" y="270" width="192" height="80" rx="10"/>
+<text x="804" y="296" class="h">C. A terminal</text>
+<text x="804" y="318" class="s">install the tools,</text>
+<text x="804" y="338" class="s">then oda init</text>
+<text x="980" y="378" text-anchor="end" class="s">Every route ends with a dry run, then you start the example run.</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 584" role="img" aria-label="Choosing a setup route: where your data is, then what you can use: A Claude Code, B a browser or phone, C a terminal."><defs><marker id="n5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><rect class="bo" x="60" y="10" width="260" height="48" rx="9"/><text x="190.0" y="34" text-anchor="middle" class="h">Where is your data?</text><path class="ln" d="M190,58V78" marker-end="url(#n5)"/><rect class="b" x="10" y="80" width="360" height="56" rx="9"/><text x="24" y="104" class="h">Google Drive</text><text x="24" y="126" class="s">service account and key; share the folder</text><rect class="b" x="10" y="144" width="360" height="56" rx="9"/><text x="24" y="168" class="h">Other storage</text><text x="24" y="190" class="s">rclone on a computer, once</text><rect class="b" x="10" y="208" width="360" height="56" rx="9"/><text x="24" y="232" class="h">No data, or a few MB</text><text x="24" y="254" class="s">nothing to set up</text><path class="ln" d="M190,272V292" marker-end="url(#n5)"/><rect class="bo" x="60" y="294" width="260" height="48" rx="9"/><text x="190.0" y="318" text-anchor="middle" class="h">What can you use?</text><path class="ln" d="M190,342V362" marker-end="url(#n5)"/><rect class="ba" x="10" y="364" width="360" height="56" rx="9"/><text x="24" y="388" class="h">A. Claude Code on a computer</text><text x="24" y="410" class="s">say "Set up ODA for a new project"</text><rect class="ba" x="10" y="428" width="360" height="56" rx="9"/><text x="24" y="452" class="h">B. Only a browser or phone</text><text x="24" y="474" class="s">template, two secrets, Run workflow</text><rect class="ba" x="10" y="492" width="360" height="56" rx="9"/><text x="24" y="516" class="h">C. A terminal</text><text x="24" y="538" class="s">install gh, git and uv, then oda init</text><text x="190" y="572" text-anchor="middle" class="s">Every route: a dry run, then the example run.</text></svg></div>
+<figcaption>Route B, the template in a browser, is the only route that works from a phone; its key step is easiest on a computer. It cannot add private libraries or code repositories, or use <code>oda.yml</code>'s <code>schedule</code> field (a chat can still add a schedule file). Those need route A or C.</figcaption>
+</figure>
+
+<h3>What you need</h3>
+<div class="grid">
+<div class="card"><h4>A GitHub account</h4><p><a href="https://github.com">github.com</a>; the free plan is enough. This is where runs happen and results are kept. You do not need to make the repository in advance. On routes A and C you also need <strong>git</strong> on your computer.</p></div>
+<div class="card"><h4>A Google Cloud project</h4><p>Only for data in Google Drive. It holds the service account whose key lets the repository read the folders you share with it.</p></div>
+<div class="card"><h4>A Claude account</h4><p>Where requests are made and read. Claude Code (on your computer, on the web, or in the Claude mobile app) is the recommended surface and needs a paid Claude plan that includes it; which plans include Claude Code, skills, and connectors is set by Anthropic and by your organization's settings. <a href="#surfaces">Section 5</a> compares the surfaces.</p></div>
+</div>
+
+<h3 id="google">Google Drive: the service account</h3>
+<p>ODA reads Drive as a service account: a robot Google identity that can read only the folders shared with it, and nothing else.</p>
+<div class="note"><strong>Which Google account to use.</strong> First ask your IT department whether you may create a Google Cloud project and service account under your institution's Google account, or whether they will make one for you. That is the right home for anything institutional, and the only one for sensitive data. If your institution's accounts cannot create Cloud projects (many cannot) and the data is not sensitive, a personal Google account (gmail) works: the service account can still read institutional Drive folders shared with it, if your institution allows sharing outside it. For a lab, use an account the lab controls rather than one student's, so the service account outlives any one person.</div>
+<ol class="steps">
+<li>At <a href="https://console.cloud.google.com">console.cloud.google.com</a>, open the project picker, <strong>New project</strong>, any name (for example <code>oda</code>). On a personal account, leave Organization and Parent as <strong>No organization</strong>; on an institutional account, choose what IT tells you. Create it and select it.</li>
+<li><strong>Turn on the Google Drive API</strong>: <strong>APIs &amp; Services</strong>, <strong>Library</strong>, <strong>Google Drive API</strong>, <strong>Enable</strong>. Skipping this is the most common mistake: the first dry run then fails at staging.</li>
+<li><strong>IAM &amp; Admin</strong>, <strong>Service accounts</strong>, <strong>Create service account</strong>. Any name. It needs <strong>no roles</strong>: skip the optional steps and press <strong>Done</strong>. Note its email address, ending in <code>iam.gserviceaccount.com</code>.</li>
+<li>For <strong>each project</strong>, make a separate key so one project can be cut off alone: open the service account, <strong>Keys</strong>, <strong>Add key</strong>, <strong>Create new key</strong>, <strong>JSON</strong>. A small <code>.json</code> file downloads. Keep it private, never paste it into a chat, email, or notebook, and delete it once setup has stored it. Google never shows it again, but you can make a new one any time. (If your organization forbids service-account keys, the Drive route cannot be used: keyless login is not supported in ODA 1.0.)</li>
+<li>In Drive, <strong>share the data folder with the service account's email as Viewer</strong> and copy the folder's link. Drive may warn that the address is outside your organization: check that sharing this data with it is permitted before you continue. Sharing a folder shares everything inside it.</li>
+</ol>
+<p>Changes in sharing take effect on the next run. To cut a project off, unshare the folder, delete the repository's folder secret, or delete that project's key in Google Cloud.</p>
+
+<h3 id="routeA">Route A: Claude Code on your computer (recommended)</h3>
+<p>The most hands-off route. In Claude Code <strong>on your computer</strong> say <strong>"Set up ODA for a new project."</strong> Claude Code on the web and claude.ai cannot do setup: they cannot reach the key file on your computer or your GitHub login there.</p>
+<p>Claude walks you through the following, one step at a time: installs GitHub's command-line tool <code>gh</code> and logs you in through the browser (<code>gh auth login</code>, <code>gh auth setup-git</code>; no token is ever typed), installs uv (a Python installer) and the ODA client (<code>uv tool install odaflow</code>), asks for a project name and creates the private repository (<code>gh repo create &lt;name&gt; --private --clone</code>, or <code>&lt;lab-organization&gt;/&lt;name&gt;</code>), then runs <code>oda init</code>.</p>
+<ul>
+<li><strong>The key file: Claude asks for its location, never its contents.</strong> <code>oda init</code> reads the file itself and sends it straight to GitHub. If you would rather Claude never touched your files, run <code>oda init --paste-key</code> yourself: it asks you to paste the key at a hidden prompt.</li>
+<li><strong>Folders:</strong> you give the folder link (or the ID after <code>/folders/</code>) in the chat; a link alone gives no access. Claude passes them in <code>ODA_FOLDER_ID</code>, one per line, because its shell has no keyboard. Up to eight folders.</li>
+<li><strong>Existing code:</strong> say "Use my repo <code>you/yourrepo</code> in this project" and Claude adds it as a private library or code repository (<a href="#libraries">below</a>).</li>
+</ul>
+<p><code>oda init</code> ends with a dry run, which Claude follows with <code>oda wait</code>. Then ask Claude to start the example (<code>oda run</code>), which saves a figure and a run record under <code>results/quick/</code>. From then on, use ODA from any device.</p>
+
+<h3 id="routeB">Route B: from a browser (the mobile route)</h3>
+<ol class="steps">
+<li>Open the template, <a href="https://github.com/thirteenbillion/oda-template">github.com/thirteenbillion/oda-template</a>, then <strong>Use this template</strong>, <strong>Create a new repository</strong>, choose the owner (you or your lab's organization) and <strong>Private</strong>.</li>
+<li>In the new repository: <strong>Settings</strong>, <strong>Secrets and variables</strong>, <strong>Actions</strong>, <strong>New repository secret</strong>. Name <code>DATA_SA_KEY</code>: open the key file in a text editor and paste all of it. This step is easiest on a computer.</li>
+<li>Another secret, <code>DATA_FOLDER_ID</code>: the folder's link, or the part after <code>/folders/</code>. More folders: <code>DATA_FOLDER_ID_2</code> up to <code>DATA_FOLDER_ID_8</code>, each shared with the service account as Viewer.</li>
+<li><strong>Actions</strong>, <strong>ODA</strong>, <strong>Run workflow</strong> with <strong>dry run</strong> ticked; its summary gives the file count. Nothing in <code>oda.yml</code> needs editing: the template reads every file (<code>include: ["**"]</code>, <code>expect_files: [1, 20000]</code>) and keeps its package lock file up to date by itself (<code>lock: auto</code>).</li>
+<li><strong>Run workflow</strong> again without dry run: the example saves a figure and a run record under <code>results/quick/...</code>. Done.</li>
+</ol>
+<p class="small muted">Other files (<code>oda.yml</code>, configs, <code>pyproject.toml</code>) change only through a commit: by Claude Code, by a chat with a write connector, or by you with the pencil icon on github.com.</p>
+
+<h3 id="routeC">Route C: from a terminal</h3>
+<h4>Windows, in PowerShell</h4>
+<pre class="short"><code>winget install --id Git.Git
+winget install --id GitHub.cli
+winget install --id astral-sh.uv
+<span class="c"># close PowerShell and open a new window</span>
+gh auth login                  <span class="c"># opens a browser to log in</span>
+gh auth setup-git              <span class="c"># git and uv use that same login</span>
+uv tool install odaflow        <span class="c"># the oda command; uv brings Python 3.11+</span>
+oda --version                  <span class="c"># not found? uv tool update-shell, new window</span>
+gh repo create myproject --private --clone
+cd myproject
+oda init --key "C:\Users\you\Downloads\key.json"
+oda wait                       <span class="c"># the dry run</span>
+oda run --wait                 <span class="c"># the example run</span></code></pre>
+<p class="small">PowerShell is recommended over Git Bash: Git Bash strips backslashes from paths (use quotes and forward slashes, <code>"C:/Users/you/Downloads/key.json"</code>), cannot hide typed input so <code>--paste-key</code> refuses it, and some terminals will not accept typing at the hidden folder prompt.</p>
+<h4>macOS (Terminal) and Linux</h4>
+<pre class="short"><code><span class="c"># macOS, with Homebrew from brew.sh (git comes with Apple's command line tools)</span>
+brew install gh uv
+<span class="c"># Linux: your distribution's git and gh packages, then</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+<span class="c"># then, in a new terminal window</span>
+gh auth login
+gh auth setup-git
+uv tool install odaflow
+oda --version
+gh repo create myproject --private --clone
+cd myproject
+oda init --key "$HOME/Downloads/key.json"
+oda wait
+oda run --wait</code></pre>
+
+<h3>What <code>oda init</code> does</h3>
+<ol>
+<li>Checks every input before writing anything: that you are in a git repository, that <code>gh</code> is logged in, that the repository is empty, and that the key is a real service-account key (stored as one line of text, so GitHub can hide it in logs).</li>
+<li>Asks for folder links, hidden as you type where the terminal allows, until you press Enter (up to eight), or reads them from <code>ODA_FOLDER_ID</code>.</li>
+<li>Writes a starter project if there is no <code>oda.yml</code>: <code>oda.yml</code>, an example <code>run.py</code> that needs no data, <code>pyproject.toml</code>, <code>uv.lock</code>, <code>configs/quick.yml</code>, <code>configs/full.yml</code>, and a weekly Dependabot configuration that proposes updates to your locked packages.</li>
+<li>Writes ODA's generated files, which you never edit by hand: five workflows (<code>.github/workflows/oda-run.yml</code>, <code>oda-stage.yml</code>, <code>oda-analyze.yml</code>, <code>oda-record.yml</code>, <code>oda-analyses.yml</code>), ODA's own code in <code>.oda/</code>, the Claude skill in <code>.claude/skills/oda/</code>, and <code>.oda/MANIFEST.json</code> with each file's fingerprint.</li>
+<li>Stores the secrets (<code>DATA_SA_KEY</code> or <code>DATA_RCLONE_CONF</code>, and <code>DATA_FOLDER_ID</code>, <code>_2</code> ...) through <code>gh secret set</code> on standard input, never on a command line, and tells you the key file can now be deleted.</li>
+<li>Makes one commit (with your git identity, or your GitHub account's no-reply address, changing no settings), pushes, and starts a dry run.</li>
+</ol>
+<p class="small">Options: <code>--key &lt;file&gt;</code>, <code>--paste-key</code>, <code>--remote &lt;rclone remote&gt;</code>, <code>--no-push</code>, <code>--no-dry-run</code>. Running <code>oda init</code> again in a set-up project refreshes ODA's generated files.</p>
+
+<h3 id="rclone">For data somewhere other than Google Drive</h3>
+<p>Drive is the recommended route: the service account can only read, and its login never expires. For data elsewhere, ODA reads <strong>one rclone remote</strong> per project (<code>data.source: rclone</code>). rclone is a free tool that copies files from about 70 storage services; a "remote" is one saved login to one of them. Its settings, one section as <code>rclone config show &lt;name&gt;</code> prints it, become the secret <code>DATA_RCLONE_CONF</code>; the folders to read are paths in it (<code>Lab data/FSCV</code>, or <code>/</code> for everything) in <code>DATA_FOLDER_ID</code>, <code>_2</code> ... Note: I have not measured these services on GitHub's computers yet.</p>
+<div class="tw wide"><table>
+<thead><tr><th>Where the data is</th><th>Works?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>OneDrive, personal or work</td><td>Yes</td><td>Can be read-only. The login likely needs renewing about 90 days after setup, because GitHub cannot save its renewed login. A university account may need IT to approve rclone.</td></tr>
+<tr><td>Dropbox</td><td>Yes</td><td>The login can write; ODA never does.</td></tr>
+<tr><td>S3 and S3-like, SFTP, WebDAV, about 70 more</td><td>Yes</td><td>For S3, use a key whose policy allows only List and Get.</td></tr>
+<tr><td>Box</td><td>Only with an app your Box administrator approves</td><td>A personal Box login renews on each use and likely fails after the first run (<code>oda init</code> warns).</td></tr>
+<tr><td>iCloud Drive</td><td>Possible; avoid</td><td>The secret would hold your Apple ID password, and Apple ends the sign-in after 30 days. Use Google Drive for desktop on your Mac instead.</td></tr>
+<tr><td>Only on your computer, Obsidian</td><td>No direct route</td><td>Move the folder (or vault) into a folder Google Drive for desktop syncs (or OneDrive's or Dropbox's), share it, and use that route. New files then reach ODA by themselves.</td></tr>
+<tr><td>Behind a VPN, a lab server</td><td>Only if reachable</td><td>Ask for an SFTP or WebDAV address reachable from outside, or copy to Drive.</td></tr>
+<tr><td>A few MB</td><td>Yes</td><td>Commit it to the repository and use <code>data.source: repo</code>.</td></tr>
+</tbody></table></div>
+<ol class="steps">
+<li>Install rclone on your computer once: Windows PowerShell <code>winget install Rclone.Rclone</code>; macOS <code>brew install rclone</code>. Open a new terminal.</li>
+<li><code>rclone config</code>, <strong>n</strong> for a new remote, a short name such as <code>labonedrive</code>, then the storage type (<code>onedrive</code>, <code>dropbox</code>, <code>s3</code> ...). For OneDrive: leave client id and secret blank, region <code>global</code>, answer <strong>y</strong> to advanced config only to set <code>access_scopes</code> to the read-only choice <code>Files.Read Files.Read.All Sites.Read.All offline_access</code>, log in via browser, pick the drive. For Dropbox: blank client id and secret, log in via browser. Keep the remote, then <strong>q</strong> to quit.</li>
+<li>Check it: <code>rclone lsd labonedrive:</code>, and inside a folder <code>rclone lsd "labonedrive:Lab data"</code>. Note the folder paths.</li>
+<li>Finish by route. <strong>A:</strong> say "Set up ODA for a new project. My data is in my rclone remote labonedrive, folder Lab data/FSCV"; Claude runs <code>oda init --remote labonedrive</code>, which reads the remote from your rclone directly, so the login never enters the chat. <strong>C:</strong> <code>oda init --remote labonedrive</code> and paste the folder paths at the prompt. <strong>B:</strong> run <code>rclone config show labonedrive | Set-Clipboard</code> (PowerShell) or <code>| pbcopy</code> (Mac), which copies without showing it; paste into a new secret <code>DATA_RCLONE_CONF</code>, then copy something else to clear the clipboard; put the folder paths in <code>DATA_FOLDER_ID</code>; in <code>oda.yml</code> change <code>source: drive</code> to <code>source: rclone</code> and commit; start the dry run. For S3, SFTP or WebDAV you can type the section by hand instead, with no rclone installed.</li>
+</ol>
+<p>When a login expires, the run fails at staging. Renew with <code>rclone config reconnect labonedrive:</code> and store it again (step 4).</p>
+
+<h3>Reading from several data folders</h3>
+<p>Each folder secret holds an ID or a full link, and one secret may hold several, separated by lines, spaces or commas; there are eight slots. With one folder, its files sit at the top of the data folder your code receives. With several, each folder's files go under a subfolder named after it, and the file patterns in <code>oda.yml</code> (<a href="#odayml">reference</a>) start with that name. What a project can ever read is exactly the folders shared with its service account; <code>oda.yml</code> only narrows within them.</p>
+
+<h3 id="libraries">Using your own code: private libraries and code repositories</h3>
+<p>Public packages need nothing special. Your own code can be copied into the project repository, or read from up to four of your private repositories, each through a <strong>read-only deploy key</strong> (a key that can read one repository and nothing else) that <code>oda library add</code> or <code>oda code add</code> creates with <code>ssh-keygen</code>: the public half goes on the library repository, titled <code>oda: &lt;project&gt; (LIB_KEY_n)</code>, the private half into the first free secret <code>LIB_KEY_1</code> to <code>LIB_KEY_4</code>. The repositories must belong to the same account or organization as the project repository. This needs route A or C: neither a claude.ai chat nor the browser can make a deploy key.</p>
+<div class="grid">
+<div class="card"><h4>An installable package</h4>
+<pre><code>oda library add you/yourlib
+uv add "git+https://github.com/you/yourlib"
+<span class="c"># oda.yml, under run:</span>
+private_libraries: ["you/yourlib"]</code></pre>
+<p>Commit and push. Every run uses the library at the exact commit in <code>uv.lock</code>; take a newer one with <code>uv lock --upgrade-package yourlib</code> and a commit. The library needs a <code>pyproject.toml</code>.</p></div>
+<div class="card"><h4>Loose scripts or modules</h4>
+<pre><code>oda code add you/scripts
+<span class="c"># oda.yml, under run:</span>
+code_repos: ["you/scripts"]</code></pre>
+<p>Nothing is installed: its files appear read-only at <code>{code}/scripts/</code>, its top level importable. It follows the latest commit (recorded each run, label at best <code>recorded</code>), or pin one with <code>you/scripts@&lt;40-character commit&gt;</code>.</p></div>
+</div>
+
+<h3 id="lab">For a lab: ownership and graduation</h3>
+<ul>
+<li><strong>Put project repositories in a lab GitHub organization</strong> (create the repository there on any route). The lab then owns the results and history, decides who has access, and pays the minutes; private libraries in the same organization can be used.</li>
+<li><strong>Make the service account under a lab or institutional Google account</strong>, with a key per project. A service account in a student's personal Google Cloud project leaves with the student: after they go, make a new service account and key under a lab account, share the folders with it, replace <code>DATA_SA_KEY</code>, and ask them to delete their old key and project.</li>
+<li>A repository on a student's own account can be transferred to the lab with its full history; commit IDs and run records are unchanged, but links to it change, and the secrets must be set again by the new owner.</li>
+</ul>
+
+<h3 id="claudesetup">Setting up Claude</h3>
+<ul>
+<li><strong>Claude Code</strong> needs nothing more: setup writes the oda skill into the project at <code>.claude/skills/oda/</code>.</li>
+<li><strong>claude.ai</strong>: upload <code>oda.skill</code> from the <a href="https://github.com/thirteenbillion/oda/releases/latest">latest release</a> in Settings under Skills and turn it on. Turn on a GitHub connector: the built-in GitHub integration reads a snapshot (new results appear once refreshed); the GitHub connector from Anthropic's directory reads the repository live and can write files, but an organization admin can turn it off. The Google Drive connector is optional and reads your whole Drive into conversations; ODA does not need it, and raw files are better fetched (<a href="#fetch">section 5</a>).</li>
+<li><strong>A Claude Project per repository</strong>, so every chat knows where the work lives. In claude.ai: <strong>Projects</strong>, <strong>New project</strong>, named after the repository, with these instructions (fill in the repository):</li>
+</ul>
+<pre class="short" style="white-space:pre-wrap"><code>This project's O.D.A. repository is &lt;owner&gt;/&lt;repo&gt;. Use the oda skill. Before answering, read earlier analyses and run records from that repository with the GitHub connector, and save every analysis and figure there.</code></pre>
+</section>
+
+<!-- 5 -->
+<section id="using">
+<h2>5. Using ODA</h2>
+<h3>An average user experience</h3>
+<p>Most people only ever talk to Claude. Analysis requests can be sent from a phone, in Claude Code on the web through the Claude app:</p>
+<div class="chat">
+<p class="you"><span class="who">You</span><span>"Extract each channel's sensitivity over time for devices 3-1 to 3-4 and give me a figure of sensitivity versus timepoint."</span></p>
+<p><span class="who">Claude</span><span>"I read <code>oda.yml</code>, the last run record, and a sample of the data first: the folder holds one subfolder per session date, so timepoint will be days since each device's first session. This is a whole-dataset job, so I'll save it as <code>analyses/2026-12-30_sensitivity-time/run.py</code> and run it on GitHub. Committing now, then I'll wait for the run."</span></p>
+<p><span class="who">Claude</span><span>"Run started: <em>link</em>. ..."</span></p>
+<p><span class="who">Claude</span><span>"Finished in about four minutes: status <code>success</code>, label <code>locked</code>. The figure and its PDF are attached, with <code>run.py</code>. <em>[A plain-language summary of what the figure shows.]</em> Results: <em>link to the folder</em>."</span></p>
+<p class="you"><span class="who">You</span><span>"Color the traces by device instead, as a gradient."</span></p>
+<p><span class="who">Claude</span><span>"Changed the same <code>run.py</code>; the new run's results will sit in a new subfolder beside the first, which stays as it was."</span></p>
+</div>
+<p class="small muted">This is an illustration of the shape of a session, not a real transcript: Claude reads before writing, says what it committed and where, reports a run only once it has seen it start, and names the status and label.</p>
+<p>You can close the device as soon as the run has started. Most requests finish within several minutes; heavier analyses take as long as the computing does, on GitHub cloud computer's 2 cores. To continue in a new chat, nothing is needed: any chat that can read the repository (best inside the project's <a href="#claudesetup">Claude Project</a>) finds earlier analyses, code, and run records there. A follow-up to the same question changes that analysis's <code>run.py</code>; a new question gets a new <code>analyses/&lt;date&gt;_&lt;name&gt;/</code> folder.</p>
+
+<h3>In the chat, or as a run?</h3>
+<div class="grid">
+<div class="card"><h4>In the chat</h4><p>A statistic, a trend, a filter, a comparison, one session's raw traces, a question about a finished run: seconds to a couple of minutes of computing, in Claude's own temporary workspace.</p></div>
+<div class="card"><h4>As a run</h4><p>A model sweep, cross-validated selection, anything over the whole dataset in the tens of minutes, anything that must be reproducible. And any result someone will rely on, even a small one: "for the paper" means a run.</p></div>
+<div class="card"><h4>Figures</h4><p>Claude may show a quick plot in the chat, but every figure it makes for you is also saved to the repository as an analysis, so it can be traced and redrawn. That commit starts a small run, which uses a few GitHub minutes.</p></div>
+<div class="card"><h4>A preview</h4><p>For a feel of an expensive analysis now, Claude can run a cheap slice in the chat (one target, a subsample), labeled as a preview, and then offer the full run.</p></div>
+</div>
+<p>Results live in the repository rather than the chat because a chat's workspace is temporary. Keeping every script, figure, and record in the repository is what lets a chat three months from now, or a different chat, continue the work.</p>
+
+<h3>Example requests</h3>
+<ul>
+<li>"How many sessions and devices are in the dataset, and which sessions are incomplete?" (in chat)</li>
+<li>"Plot one session's raw traces for channel 5." (a fetch, then in chat)</li>
+<li>"Compare three ways of extracting sensitivity on last month's data and summarize the poor channel-timepoints in a separate figure." (a run)</li>
+<li>"Run the <code>full</code> profile and keep the archive." (the Run button with keep, or <code>oda run full --keep</code>)</li>
+<li>"Update a summary figure at 06:17 UTC on the first of each month." (a schedule)</li>
+<li>"Survey the data and point out anything odd; suggest analyses; compare these results with the literature." Claude's general abilities, with the repository as context. Reminders or dashboards are possible with Claude but not pre-built into ODA 1.0.</li>
+</ul>
+
+<h3 id="surfaces">Which Claude surface does what</h3>
+<div class="tw wide"><table>
+<thead><tr><th>Surface</th><th>Can</th><th>Cannot</th></tr></thead>
+<tbody>
+<tr><td>Claude Code on your computer</td><td>Everything: set up, change and commit files, <code>oda run</code> and <code>oda wait</code>, read results, fetch files</td><td></td></tr>
+<tr><td>Claude Code on the web, including the Claude mobile app (project repository attached)</td><td>Commit analyses, which start runs; follow them; attach the saved figure files; fetch raw files</td><td>First setup, secrets, deploy keys</td></tr>
+<tr><td>claude.ai chat with a GitHub connector that can write</td><td>Read results live; commit <code>run.py</code> and wait for the run in the same reply (about 20 minutes at most); redraw figures; give prefilled links</td><td>Use your <code>gh</code> login, set secrets, run <code>oda</code></td></tr>
+<tr><td>claude.ai chat with read-only access</td><td>Read results (a snapshot with the built-in integration); draft scripts; give a prefilled link you check and commit</td><td>Start a run itself</td></tr>
+<tr><td>The Run button, any browser</td><td>Start a run with a profile, dry run, keep, dev, or Fetch only</td><td>Change files</td></tr>
+</tbody></table></div>
+<p>A prefilled link opens GitHub's new-file page with the script already in it; you check it and press <strong>Commit changes</strong>. It holds about 6 KB of script (links over 8,000 characters are refused). A chat-saved script may use only packages the project already installs, and cannot change <code>oda.yml</code>. If a chat cannot read the repository at all, Claude says so and writes nothing rather than guessing at your files. No surface ever uses a GitHub token.</p>
+
+<h3>Following runs and notifications</h3>
+<p>On GitHub, every run appears on the repository's <strong>Actions</strong> tab. In Claude Code, <code>oda status</code> lists the last ten ODA runs of every kind (Run button, <code>oda run</code>, chat-saved analyses and schedules), and <code>oda status &lt;id&gt;</code> shows any one run's jobs and record summary. <code>oda wait &lt;id&gt;</code> follows a run to the end (exit code 0 on success); without an id it follows the latest main-workflow run, so give the id for a chat-saved analysis or a schedule. <code>oda fetch &lt;id&gt;</code> downloads a run's archive to <code>oda-runs/&lt;id&gt;/</code>. When Claude waits for a run in the same reply, the Claude app's notification arrives with the answer. GitHub can also notify you about Actions runs (Settings, Notifications, Actions).</p>
+
+<h3 id="fetch">Fetching raw files into a chat</h3>
+<p>A chat cannot read your data folder: the key exists only in GitHub's secrets and reaches only the stage job. A <strong>fetch</strong> is a special run that copies exactly the files you name, as they are, into a GitHub release (a permanent download page on the repository), from which Claude brings them into the conversation.</p>
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 990 230" role="img" aria-label="Fetch route: you ask; Claude starts a fetch; stage checks the match and caps and copies the named files; analyze copies them unchanged; record makes release run-id; the files are downloaded and attached in the chat.">
+<defs><marker id="h6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="b" x="8" y="40" width="145" height="150" rx="10"/>
+<text x="80" y="70" text-anchor="middle" class="h">You ask</text>
+<text x="80" y="98" text-anchor="middle" class="s">"show me 3-1's</text><text x="80" y="118" text-anchor="middle" class="s">raw traces from</text><text x="80" y="138" text-anchor="middle" class="s">15 September"</text>
+<rect class="b" x="172" y="40" width="145" height="150" rx="10"/>
+<text x="244" y="70" text-anchor="middle" class="h">Fetch starts</text>
+<text x="244" y="98" text-anchor="middle" class="s">oda fetch --files,</text><text x="244" y="118" text-anchor="middle" class="s">fetch_files.py, or</text><text x="244" y="138" text-anchor="middle" class="s">the Fetch only box</text>
+<rect class="bw" x="336" y="40" width="145" height="150" rx="10"/>
+<text x="408" y="70" text-anchor="middle" class="h">stage</text>
+<text x="408" y="98" text-anchor="middle" class="s">match not empty,</text><text x="408" y="118" text-anchor="middle" class="s">at most 1,000 files</text><text x="408" y="138" text-anchor="middle" class="s">and 1,000 MB;</text><text x="408" y="158" text-anchor="middle" class="s">copies them</text>
+<rect class="bo" x="500" y="40" width="145" height="150" rx="10"/>
+<text x="572" y="70" text-anchor="middle" class="h">analyze</text>
+<text x="572" y="98" text-anchor="middle" class="s">copies the files</text><text x="572" y="118" text-anchor="middle" class="s">to the output,</text><text x="572" y="138" text-anchor="middle" class="s">unchanged</text>
+<rect class="ba" x="664" y="40" width="145" height="150" rx="10"/>
+<text x="736" y="70" text-anchor="middle" class="h">record</text>
+<text x="736" y="98" text-anchor="middle" class="s">release run-&lt;id&gt;;</text><text x="736" y="118" text-anchor="middle" class="s">only the record</text><text x="736" y="138" text-anchor="middle" class="s">is committed, in</text><text x="736" y="158" text-anchor="middle" class="s">results/fetch/</text>
+<rect class="b" x="828" y="40" width="145" height="150" rx="10"/>
+<text x="900" y="70" text-anchor="middle" class="h">In the chat</text>
+<text x="900" y="98" text-anchor="middle" class="s">unzipped to</text><text x="900" y="118" text-anchor="middle" class="s">oda-runs/&lt;id&gt;/</text><text x="900" y="138" text-anchor="middle" class="s">or attached</text><text x="900" y="158" text-anchor="middle" class="s">from the release</text>
+<path class="ln" d="M153,115H170" marker-end="url(#h6)"/><path class="ln" d="M317,115H334" marker-end="url(#h6)"/><path class="ln" d="M481,115H498" marker-end="url(#h6)"/><path class="ln" d="M645,115H662" marker-end="url(#h6)"/><path class="ln" d="M809,115H826" marker-end="url(#h6)"/>
+<text x="495" y="220" text-anchor="middle" class="s">about two minutes; nothing enters git history; release files count against no storage quota</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 452" role="img" aria-label="Fetch route: you ask, a fetch starts, stage copies the named files, analyze copies them unchanged, record makes a release, and the files reach the chat."><defs><marker id="n6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><rect class="b" x="10" y="10" width="360" height="56" rx="9"/><text x="24" y="34" class="h">You ask</text><text x="24" y="56" class="s">for named raw files</text><path class="ln" d="M190,66V78" marker-end="url(#n6)"/><rect class="b" x="10" y="80" width="360" height="56" rx="9"/><text x="24" y="104" class="h">A fetch starts</text><text x="24" y="126" class="s">oda fetch --files, or the Fetch only box</text><path class="ln" d="M190,136V148" marker-end="url(#n6)"/><rect class="bw" x="10" y="150" width="360" height="56" rx="9"/><text x="24" y="174" class="h">stage</text><text x="24" y="196" class="s">at most 1,000 files and 1,000 MB; copies</text><path class="ln" d="M190,206V218" marker-end="url(#n6)"/><rect class="bo" x="10" y="220" width="360" height="56" rx="9"/><text x="24" y="244" class="h">analyze</text><text x="24" y="266" class="s">copies them unchanged</text><path class="ln" d="M190,276V288" marker-end="url(#n6)"/><rect class="ba" x="10" y="290" width="360" height="56" rx="9"/><text x="24" y="314" class="h">record</text><text x="24" y="336" class="s">release run-&lt;id&gt;; record in results/fetch/</text><path class="ln" d="M190,346V358" marker-end="url(#n6)"/><rect class="b" x="10" y="360" width="360" height="56" rx="9"/><text x="24" y="384" class="h">In the chat</text><text x="24" y="406" class="s">downloaded and attached</text><text x="190" y="440" text-anchor="middle" class="s">about two minutes; nothing enters git history</text></svg></div>
+</figure>
+<ul>
+<li><strong>Patterns</strong> are relative to the data folder (with several folders, the folder name comes first), separated by spaces: <code>*</code> stays within one folder, <code>**</code> crosses folders, for example <code>20260915_signal/3-1_* 20260915_signal/notes.txt</code>. Claude can read the paths from the latest run record. A fetch that matches nothing fails within about a minute and lists the folder's top level.</li>
+<li><strong>From where:</strong> Claude Code with the client runs <code>oda fetch --files "&lt;patterns&gt;"</code>; Claude Code on the web runs the skill's <code>fetch_files.py</code>, which uses only <code>gh api</code>; from any chat, you paste the patterns into <strong>Fetch only</strong> on the Run form and attach the files from release <code>run-&lt;id&gt;</code>.</li>
+<li>A fetch needs Drive or rclone data, runs no analysis, installs nothing, and keeps the files only if it succeeds. It is for looking. Anything over many files, or that someone will rely on, should be a run that reads the files where stage put them.</li>
+<li>Prefer a fetch to a storage connector for raw files: a connector pulls files through the conversation's context, which large exports do not fit.</li>
+</ul>
+
+<h3 id="schedule">Scheduling analyses</h3>
+<p>Ask in plain words ("every Monday morning", "on the first of each month"). Claude saves the analysis first, then a schedule: your own small file, <code>.github/workflows/schedule-&lt;name&gt;.yml</code>, which runs that one analysis folder (or one profile) on a timetable written as a cron expression.</p>
+<ul>
+<li>Times are in <strong>UTC</strong> (GitHub schedules have no time zones); Claude says what that means locally, and picks a minute other than 0 or 30, which GitHub delays: "06:17 UTC on the 1st" is <code>17 6 1 * *</code>; Mondays is <code>17 6 * * 1</code>.</li>
+<li>More often than hourly is refused, and Claude says how many runs a month the schedule makes, since each pays a few minutes of overhead.</li>
+<li>Committed like a script: by Claude Code (inside the repository, <code>oda schedule --name monthly --cron "17 6 1 * *" --analysis 2026-12-30_summary</code> writes the file), by a write connector if GitHub lets it create workflow files, or through a prefilled link you commit.</li>
+<li>Each run uses the analysis as it is on the default branch at that time, and lands in a new results subfolder. <strong>Actions</strong>, <strong>Schedule: &lt;name&gt;</strong>, <strong>Run workflow</strong> runs it at once; deleting the file stops it.</li>
+<li>Alternatively, <code>schedule: daily</code> (06:17 UTC), <code>weekly</code> (Mondays 06:17 UTC) or a cron in <code>oda.yml</code> runs the first profile (a real run, no keep, not dev), but only takes effect when <code>oda init</code> rewrites the workflows.</li>
+</ul>
+
+<h3>Sharing with collaborators</h3>
+<p>Add a supervisor or colleague to the private repository on GitHub; they can read every result, figure and record on github.com or from their own Claude chats with a GitHub connector. Give <strong>read</strong> access to readers: anyone with write access can start runs, which stages the project's data and runs their code against it, and every run spends the owner's minutes. <a href="#lab">Ownership and graduation</a> are covered in section 4. ODA has no central service: its developer has no access to anyone's repository, data, or results.</p>
+</section>
+
+<!-- 6 -->
+<section id="how">
+<h2>6. How ODA works</h2>
+<p>The front end is a Claude chat, a browser, or a terminal. The engine is <a href="https://docs.github.com/actions">GitHub Actions</a>, GitHub's service for running scripted jobs on fresh, temporary cloud machines called runners, wiped after each job, and available on every account within a free allowance. ODA is a set of pre-written workflows copied into your project. Each run is <strong>three jobs on three separate runners</strong>: stage, analyze, and record. Results are kept, versioned, in the project's private repository.</p>
+
+<h3>The golden rule: analysis code never runs where a secret is present</h3>
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 960 520" role="img" aria-label="The three jobs and what each holds. Secrets go by name to stage only. stage passes the plan, data and libraries to analyze, which has no secrets. analyze passes outputs to record, which alone can write to the repository.">
+<defs><marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+<marker id="h2w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bw" x="20" y="18" width="280" height="80" rx="10"/>
+<text x="160" y="42" text-anchor="middle" class="h">GitHub secrets</text>
+<text x="160" y="64" text-anchor="middle" class="s">DATA_SA_KEY or DATA_RCLONE_CONF,</text>
+<text x="160" y="84" text-anchor="middle" class="s">DATA_FOLDER_ID to _8, LIB_KEY_1 to _4</text>
+<path class="lw" d="M140,98 V138" marker-end="url(#h2w)"/>
+<text x="150" y="126" class="wt">to stage only</text>
+<path class="ln" d="M260,152 H292 V116 H820 V138" marker-end="url(#h2)"/>
+<text x="530" y="108" text-anchor="middle" class="s">oda-plan: the plan, input list, library list</text>
+<rect class="bw" x="20" y="140" width="240" height="212" rx="10"/>
+<text x="36" y="168" class="h">stage</text><text x="244" y="168" text-anchor="end" class="s">30 min limit</text>
+<text x="36" y="196" class="s">Holds: data key, folder IDs,</text>
+<text x="36" y="216" class="s">deploy keys, each in one step</text>
+<text x="36" y="244" class="s">Token: contents read</text>
+<text x="36" y="272" class="s">Runs: ODA's own code only,</text>
+<text x="36" y="292" class="s">dependencies pinned by hash</text>
+<text x="36" y="320" class="s">Builds nothing it fetched</text>
+<rect class="bg" x="348" y="128" width="264" height="236" rx="14"/>
+<rect class="bo" x="360" y="140" width="240" height="212" rx="10"/>
+<text x="376" y="168" class="h">analyze</text><text x="584" y="168" text-anchor="end" class="s">your timeout</text>
+<text x="376" y="196" class="s">Holds: no secrets</text>
+<text x="376" y="224" class="s">Token: contents read,</text>
+<text x="376" y="244" class="s">not left in .git</text>
+<text x="376" y="272" class="s">Repo: a read-only copy</text>
+<text x="376" y="300" class="s">Runs: your packages, setup</text>
+<text x="376" y="320" class="s">commands and your command</text>
+<text x="480" y="384" text-anchor="middle" class="ot">no secret is ever present here</text>
+<rect class="ba" x="700" y="140" width="240" height="212" rx="10"/>
+<text x="716" y="168" class="h">record</text><text x="924" y="168" text-anchor="end" class="s">15 min limit</text>
+<text x="716" y="196" class="s">Token: contents write,</text>
+<text x="716" y="216" class="s">actions write</text>
+<text x="716" y="244" class="s">Runs: nothing it received;</text>
+<text x="716" y="264" class="s">outputs are checked as data</text>
+<text x="716" y="292" class="s">Writes: this run's results,</text>
+<text x="716" y="312" class="s">publish folders, uv.lock</text>
+<text x="716" y="332" class="s">Always runs, even on failure</text>
+<path class="ln" d="M260,220 H346" marker-end="url(#h2)"/>
+<text x="304" y="244" text-anchor="middle" class="s">oda-data</text>
+<text x="304" y="262" text-anchor="middle" class="s">oda-libs</text>
+<text x="304" y="280" text-anchor="middle" class="s">oda-plan</text>
+<path class="ln" d="M612,220 H698" marker-end="url(#h2)"/>
+<text x="656" y="244" text-anchor="middle" class="s">oda-out</text>
+<text x="656" y="262" text-anchor="middle" class="s">outputs,</text>
+<text x="656" y="280" text-anchor="middle" class="s">reports</text>
+<rect class="b" x="20" y="430" width="240" height="70" rx="10"/>
+<text x="140" y="458" text-anchor="middle" class="h">Data folder</text>
+<text x="140" y="482" text-anchor="middle" class="s">shared with the service account</text>
+<path class="lw" d="M140,430 V354" marker-end="url(#h2w)"/>
+<text x="150" y="400" class="wt">read-only (drive.readonly)</text>
+<path class="ln" d="M820,352 V412" marker-end="url(#h2)"/>
+<rect class="ba" x="660" y="414" width="280" height="96" rx="10"/>
+<text x="676" y="438" class="s">commits results to the repo</text>
+<text x="676" y="458" class="s">archives the rest: oda-archive-&lt;id&gt;</text>
+<text x="676" y="478" class="s">with keep: release run-&lt;id&gt;</text>
+<text x="676" y="498" class="s">deletes oda-data and oda-libs</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 838" role="img" aria-label="The three jobs top to bottom: secrets and the data folder reach only stage; stage hands data to analyze, which has no secrets; analyze hands outputs to record, which alone writes to the repository."><defs><marker id="n2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><defs><marker id="n2w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkw" d="M0,0L10,5L0,10z"/></marker></defs><rect class="bw" x="10" y="10" width="175" height="78" rx="9"/><text x="24" y="34" class="h">GitHub secrets</text><text x="24" y="56" class="s">data key, folder IDs,</text><text x="24" y="76" class="s">deploy keys</text><rect class="b" x="195" y="10" width="175" height="78" rx="9"/><text x="209" y="34" class="h">Data folder</text><text x="209" y="56" class="s">read-only,</text><text x="209" y="76" class="s">drive.readonly</text><path class="lw" d="M97,88V124" marker-end="url(#n2w)"/><path class="lw" d="M282,88V124" marker-end="url(#n2w)"/><text x="190" y="112" text-anchor="middle" class="s wt">only into stage</text><rect class="bw" x="10" y="126" width="360" height="148" rx="9"/><text x="24" y="150" class="h">stage</text><text x="24" y="172" class="s">Holds: the data key, folder IDs, deploy keys,</text><text x="24" y="192" class="s">each only in the step that uses it</text><text x="24" y="212" class="s">Token: contents read</text><text x="24" y="232" class="s">Runs: only ODA's own code, hash-pinned</text><text x="24" y="252" class="s">Limit: 30 minutes</text><path class="ln" d="M190,274V316" marker-end="url(#n2)"/><text x="198" y="300" class="s">oda-data, -libs, -plan</text><rect class="bg" x="4" y="318" width="372" height="176" rx="12"/><rect class="bo" x="10" y="324" width="360" height="140" rx="9"/><text x="24" y="348" class="h">analyze</text><text x="24" y="370" class="s">Holds: no secrets</text><text x="24" y="390" class="s">Token: contents read, not left in .git</text><text x="24" y="410" class="s">Repo: a read-only copy</text><text x="24" y="430" class="s">Runs: your packages, setup and command</text><text x="190" y="484" text-anchor="middle" class="s ot">no secret is ever present here</text><path class="ln" d="M190,494V532" marker-end="url(#n2)"/><text x="198" y="518" class="s">oda-out: outputs</text><rect class="ba" x="10" y="534" width="360" height="150" rx="9"/><text x="24" y="558" class="h">record</text><text x="24" y="580" class="s">Token: contents write, actions write</text><text x="24" y="600" class="s">Runs: nothing it received</text><text x="24" y="620" class="s">Writes: this run's results, publish</text><text x="24" y="640" class="s">folders, uv.lock</text><text x="24" y="660" class="s">Also gets oda-plan from stage</text><path class="ln" d="M190,684V718" marker-end="url(#n2)"/><rect class="ba" x="10" y="720" width="360" height="108" rx="9"/><text x="24" y="744" class="s">commits results to the repo</text><text x="24" y="766" class="s">archives the rest: oda-archive-&lt;id&gt;</text><text x="24" y="786" class="s">with keep: release run-&lt;id&gt;</text><text x="24" y="806" class="s">deletes oda-data and oda-libs</text></svg></div>
+<figcaption>The three jobs and what each one holds. Only stage sees a secret; only record can write.</figcaption>
+</figure>
+<p>Secrets are passed to the stage job alone, by name, never with GitHub's catch-all <code>secrets: inherit</code>. Inside stage, each secret exists only in the single step that uses it. Analyze, where your code and any library you named run, receives no secret at all, a read-only token that is not saved where your code could read it, and a read-only copy of the repository. Record, the only job that can write, executes nothing it was handed: it reads analyze's reports as data, checks each field against a schema, and refuses links.</p>
+
+<h3>The three jobs, in brief</h3>
+<p>Think of a core facility with three rooms. The request is not a room: it is a commit or a button press, and no runner is involved. <code>oda.yml</code>, the project's standing settings, says what to fetch, how to install and run the code, and what to keep; it changes only by a visible commit.</p>
+<div class="grid">
+<div class="card"><h4>stage: the clerk with the only key</h4><p>Checks <code>oda.yml</code> and writes the plan; fetches any private library at its locked commit without building it; copies the matching data files read-only with rclone; fingerprints every file and checks the count. Measured on a runner: 617 files, 447 MB, staged from Drive in 57 s.</p></div>
+<div class="card"><h4>analyze: the technician who stays inside</h4><p>Installs your packages into a fresh environment, copies the repository read-only, and runs your command with guards: plots go to files, one thread per maths library, input closed, a time limit. Reports what it installed and wrote.</p></div>
+<div class="card"><h4>record: the notary</h4><p>Sorts every output into committed, published, archived, or not saved, decides the reproducibility label, writes and validates <code>run_record.json</code>, commits the run's results folder, and deletes the staged data. It runs even when the others fail.</p></div>
+</div>
+<p>Every step, with its guards and limits, is in <a href="#internals">Reference: run internals, step by step</a>.</p>
+<p class="small muted">Why rclone and not a mounted drive: bulk copying is far faster than reading a mounted network drive file by file (about 0.25 s per file was measured through a Drive mount), and it keeps data access in one job, apart from code execution.</p>
+
+<h3>The round trip from a chat</h3>
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 1000 600" role="img" aria-label="Sequence of a chat-saved analysis: Claude commits run.py; the push starts the run; stage fetches; analyze runs; record writes the run record and commits results; Claude reads them back.">
+<defs><marker id="h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="b" x="10" y="18" width="160" height="44" rx="8"/><text x="90" y="46" text-anchor="middle" class="h">You and Claude</text>
+<rect class="ba" x="210" y="18" width="160" height="44" rx="8"/><text x="290" y="46" text-anchor="middle" class="h">Your repo</text>
+<rect class="bw" x="410" y="18" width="160" height="44" rx="8"/><text x="490" y="46" text-anchor="middle" class="h">stage</text>
+<rect class="bo" x="610" y="18" width="160" height="44" rx="8"/><text x="690" y="46" text-anchor="middle" class="h">analyze</text>
+<rect class="ba" x="810" y="18" width="160" height="44" rx="8"/><text x="890" y="46" text-anchor="middle" class="h">record</text>
+<path class="lane" d="M90,62V590M290,62V590M490,62V590M690,62V590M890,62V590"/>
+<path class="ln" d="M90,104H286" marker-end="url(#h3)"/><text x="100" y="96" class="s">1 commit run.py</text>
+<path class="ln" d="M290,146H486" marker-end="url(#h3)"/><text x="300" y="138" class="s">2 the push starts a run</text>
+<rect class="bw" x="400" y="162" width="180" height="52" rx="8"/><text x="490" y="184" text-anchor="middle" class="s">3 check oda.yml, fetch,</text><text x="490" y="204" text-anchor="middle" class="s">fingerprint, count</text>
+<path class="ln" d="M490,240H686" marker-end="url(#h3)"/><text x="500" y="232" class="s">4 plan, data, libraries</text>
+<rect class="bo" x="600" y="256" width="180" height="52" rx="8"/><text x="690" y="278" text-anchor="middle" class="s">5 install, read-only copy,</text><text x="690" y="298" text-anchor="middle" class="s">setup, your command</text>
+<path class="ln" d="M690,334H886" marker-end="url(#h3)"/><text x="700" y="326" class="s">6 outputs and reports</text>
+<rect class="ba" x="800" y="350" width="184" height="52" rx="8"/><text x="892" y="372" text-anchor="middle" class="s">7 write run_record.json,</text><text x="892" y="392" text-anchor="middle" class="s">sort the files</text>
+<path class="ln" d="M890,428H294" marker-end="url(#h3)"/><text x="880" y="420" text-anchor="end" class="s">8 commit analyses/&lt;name&gt;/results/&lt;date&gt;_&lt;run id&gt;/</text>
+<rect class="ba" x="800" y="442" width="184" height="52" rx="8"/><text x="892" y="464" text-anchor="middle" class="s">9 archive the rest,</text><text x="892" y="484" text-anchor="middle" class="s">delete staged data</text>
+<path class="ln" d="M290,520H94" marker-end="url(#h3)"/><text x="280" y="512" text-anchor="end" class="s">10 read record, figures</text>
+<rect class="b" x="10" y="536" width="170" height="52" rx="8"/><text x="95" y="558" text-anchor="middle" class="s">11 answer, figures and</text><text x="95" y="578" text-anchor="middle" class="s">script in the chat</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 620" role="img" aria-label="A chat-saved analysis in eleven steps, from Claude committing run.py to the answer in the chat."><defs><marker id="n3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><rect class="b" x="10" y="10" width="360" height="40" rx="8"/><text x="24" y="36"><tspan class="h">1</tspan>  Claude commits run.py to your repo</text><path class="ln" d="M190,50V64" marker-end="url(#n3)"/><rect class="ba" x="10" y="66" width="360" height="40" rx="8"/><text x="24" y="92"><tspan class="h">2</tspan>  The push starts a run</text><path class="ln" d="M190,106V120" marker-end="url(#n3)"/><rect class="bw" x="10" y="122" width="360" height="40" rx="8"/><text x="24" y="148"><tspan class="h">3</tspan>  stage: check oda.yml, fetch, count</text><path class="ln" d="M190,162V176" marker-end="url(#n3)"/><rect class="bw" x="10" y="178" width="360" height="40" rx="8"/><text x="24" y="204"><tspan class="h">4</tspan>  stage hands plan, data, libraries on</text><path class="ln" d="M190,218V232" marker-end="url(#n3)"/><rect class="bo" x="10" y="234" width="360" height="40" rx="8"/><text x="24" y="260"><tspan class="h">5</tspan>  analyze: install, run your command</text><path class="ln" d="M190,274V288" marker-end="url(#n3)"/><rect class="bo" x="10" y="290" width="360" height="40" rx="8"/><text x="24" y="316"><tspan class="h">6</tspan>  analyze hands outputs to record</text><path class="ln" d="M190,330V344" marker-end="url(#n3)"/><rect class="ba" x="10" y="346" width="360" height="40" rx="8"/><text x="24" y="372"><tspan class="h">7</tspan>  record writes run_record.json</text><path class="ln" d="M190,386V400" marker-end="url(#n3)"/><rect class="ba" x="10" y="402" width="360" height="40" rx="8"/><text x="24" y="428"><tspan class="h">8</tspan>  record commits the results folder</text><path class="ln" d="M190,442V456" marker-end="url(#n3)"/><rect class="ba" x="10" y="458" width="360" height="40" rx="8"/><text x="24" y="484"><tspan class="h">9</tspan>  record archives the rest, deletes data</text><path class="ln" d="M190,498V512" marker-end="url(#n3)"/><rect class="b" x="10" y="514" width="360" height="40" rx="8"/><text x="24" y="540"><tspan class="h">10</tspan>  Claude reads the record and figures</text><path class="ln" d="M190,554V568" marker-end="url(#n3)"/><rect class="b" x="10" y="570" width="360" height="40" rx="8"/><text x="24" y="596"><tspan class="h">11</tspan>  Answer, figures and script in chat</text></svg></div>
+<figcaption>A chat commits a script; GitHub starts the run by itself; the chat reads the results back from the repository.</figcaption>
+</figure>
+
+<h3 id="routes">Ways to start a run</h3>
+<div class="tw wide"><table>
+<thead><tr><th>Route</th><th>How</th><th>Results land in</th></tr></thead>
+<tbody>
+<tr><td>Run button</td><td>Repository, <strong>Actions</strong>, <strong>ODA</strong>, <strong>Run workflow</strong>. Choose a profile (blank = the first in <code>oda.yml</code>) and tick <strong>dry run</strong> (fetch and count only), <strong>keep</strong> (permanent release), or <strong>dev</strong> (exploratory). Works from a phone browser.</td><td><code>results/&lt;profile&gt;/&lt;date&gt;_&lt;run id&gt;/</code>, or <code>results/dev/...</code></td></tr>
+<tr><td><code>oda run</code></td><td><code>oda run quick --keep --dev --dry-run --wait</code> on a computer, through your own <code>gh</code> login. Prints the run's id and link.</td><td>as above</td></tr>
+<tr><td>Saved analysis</td><td>A commit that adds or changes <code>analyses/&lt;name&gt;/run.py</code> starts the <strong>ODA analyses</strong> workflow by itself. Claude Code commits it with git; a chat with a GitHub connector that can write commits it directly; a read-only chat gives you a prefilled GitHub link and you press <strong>Commit changes</strong>. One analysis per push. Everything the script writes to <code>{out}</code> is committed, within the size caps. A push from another branch (Claude Code on the web works on its own <code>claude/</code> branch) runs there, then ODA copies the analysis and its results onto the default branch, with nothing for you to merge.</td><td><code>analyses/&lt;name&gt;/results/&lt;date&gt;_&lt;run id&gt;/</code>, with a copy of the exact <code>run.py</code></td></tr>
+<tr><td>Fetch only</td><td>The Run form's <strong>Fetch only</strong> box, <code>oda fetch --files "&lt;patterns&gt;"</code>, or the skill's <code>fetch_files.py</code>. Copies named files into a release; no analysis.</td><td>release <code>run-&lt;id&gt;</code>; record in <code>results/fetch/...</code></td></tr>
+<tr><td>Schedule file</td><td><code>.github/workflows/schedule-&lt;name&gt;.yml</code>, made from a chat or with <code>oda schedule</code>, runs the one analysis or profile it names on a cron.</td><td>as for that analysis or profile</td></tr>
+<tr><td><code>schedule:</code> in <code>oda.yml</code></td><td>Applied by <code>oda init</code>; runs the first profile, real run, no keep, not dev.</td><td>as for that profile</td></tr>
+</tbody></table></div>
+<p>A re-run of the same run id adds <code>_&lt;attempt&gt;</code> to the folder name. A dry run executes stage only; record then writes a summary with the file count and size, and commits nothing.</p>
+</section>
+
+<!-- 7 -->
+<section id="results">
+<h2>7. What ODA records</h2>
+<p>Every run commits a results folder. A chat-saved analysis looks like this:</p>
+<pre><code>analyses/2026-12-30_peak-shapes/
+  run.py                              <span class="c">the script; follow-ups change it</span>
+  results/2026-12-30_52637634366/     <span class="c">one folder per run, never overwritten</span>
+    run.py                            <span class="c">the exact version that ran</span>
+    run_record.json                   <span class="c">what ran, on what, with what</span>
+    peaks.png  peaks.pdf  peaks.data.csv   <span class="c">figure, vector copy, its numbers</span>
+    summary.md</code></pre>
+<p>Profile runs go to <code>results/&lt;profile&gt;/&lt;YYYY-MM-DD&gt;_&lt;run id&gt;/</code>, exploratory runs to <code>results/dev/...</code>, and fetches to <code>results/fetch/...</code>. A profile run's code is identified by the commit in its record rather than copied, and its record holds the profile's config file in full.</p>
+
+<h3>The run record, in plain terms</h3>
+<p><code>run_record.json</code> is the run's lab-notebook entry. Claude reads it for you, but in short it answers:</p>
+<ul>
+<li><strong>Did it work?</strong> <code>status</code> (success, failed, timeout or cancelled), the command's exit code, and <code>warnings</code>.</li>
+<li><strong>What code?</strong> The exact commit of the repository, ODA's own version, and the profile's config copied in.</li>
+<li><strong>What software?</strong> Every installed package with its version and source, the runner image and Python version, and the reproducibility label below.</li>
+<li><strong>What data?</strong> Each input file's path, size and SHA-256 fingerprint, and one fingerprint over the whole set. Never the data itself: about 160 bytes per file.</li>
+<li><strong>What came out, and where?</strong> Every committed file with its fingerprint, the archive and its expiry, any release, and the timings of each job.</li>
+</ul>
+<p>Every field is listed in <a href="#record">Reference: the run record</a>, and every warning in <a href="#warnings">Reference: warnings</a>. The ones you will meet most: <code>no_output_files</code> (the command wrote nothing to <code>{out}</code>, often a <code>plt.show()</code> that should be a save), <code>install_failed</code> (the command never ran), <code>packages_changed</code> (software differs from the profile's last run), and <code>commit_cap_exceeded</code> (outputs too large to commit; they are in the archive).</p>
+
+<h3 id="labels">Reproducibility labels</h3>
+<div class="grid">
+<div class="card"><h4><code>locked</code></h4><p>Every installed package came from the lock file at the version it pins. Citable together with <code>repo.commit</code>, if you keep the inputs (below).</p></div>
+<div class="card"><h4><code>recorded</code></h4><p>Versions are listed but not all pinned. Fine for exploring; lock before reporting. The run writes <code>oda-lock.txt</code>, exact pins you can adopt as <code>run.install</code>.</p></div>
+<div class="card"><h4><code>dev</code></h4><p>Marked exploratory, or code that can change between runs. Do not cite.</p></div>
+</div>
+<p>The exact rules are in <a href="#labelrules">Reference</a>.</p>
+<h4>What <code>locked</code> pins, and what it does not</h4>
+<div class="tw"><table>
+<thead><tr><th>Pinned or recorded exactly</th><th>Not pinned</th></tr></thead>
+<tbody>
+<tr><td>Your code (the commit), every Python package and its version, private libraries at their commits, ODA's own version, the config</td><td>The runner image: GitHub updates <code>ubuntu-latest</code> over time. Its name and version are recorded, not frozen.</td></tr>
+<tr><td>Python's minor version (<code>run.python</code>, for example 3.11)</td><td>Python's patch release (3.11.x), which follows the runner image; recorded.</td></tr>
+<tr><td>Each input file's fingerprint</td><td>The data itself. The fingerprints prove which files were used, but if the files in Drive change or are deleted, the run cannot be repeated on them.</td></tr>
+<tr><td></td><td>System packages added by <code>run.setup</code> (for example <code>apt-get</code>), unless you pin their versions there.</td></tr>
+</tbody></table></div>
+
+<h4 id="cite">Citing a run</h4>
+<p>A citable result needs three things: a <code>locked</code> run, its <code>repo.commit</code> and run id, and <strong>its inputs kept</strong>. ODA does not keep your data: Drive remains the source. To make a result repeatable later, do one of these:</p>
+<ul>
+<li>Freeze the data in place: copy the folder to a read-only snapshot that nobody edits, and run against that. <code>inputs.manifest_sha256</code> then lets anyone confirm they have the same set.</li>
+<li>Run with <strong>keep</strong>: the run's outputs go to a permanent release. This keeps outputs, not inputs; add the inputs to <code>{out}</code> if they are small enough and allowed to be stored on GitHub.</li>
+<li>Deposit the inputs where your field deposits data, and cite both.</li>
+</ul>
+<p>Two runs with the same commit, the same lock, and the same input fingerprint reproduce the same numbers in practice (measured to every digit across hosts when developing ODA), but a changed runner image can in principle move floating-point results in the last digits.</p>
+
+<h3 id="tiers">Where each output goes</h3>
+<figure class="fig">
+<div class="sv dw"><svg class="d" viewBox="0 0 1000 420" role="img" aria-label="Each file the command writes goes to one tier: published repo folders, committed results folder, archived artifact (kept as a release with keep), or not saved.">
+<defs><marker id="h4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bo" x="20" y="150" width="210" height="120" rx="10"/>
+<text x="125" y="186" text-anchor="middle" class="h">Everything your</text>
+<text x="125" y="208" text-anchor="middle" class="h">command writes</text>
+<text x="125" y="236" text-anchor="middle" class="mono">{out}</text>
+<path class="ln" d="M230,210 C320,210 320,59 426,59" marker-end="url(#h4)"/>
+<path class="ln" d="M230,210 C320,210 320,137 426,137" marker-end="url(#h4)"/>
+<path class="ln" d="M230,210 C320,210 320,215 426,215" marker-end="url(#h4)"/>
+<path class="ln dash" d="M230,210 C320,210 320,371 426,371" marker-end="url(#h4)"/>
+<rect class="ba" x="428" y="30" width="552" height="58" rx="8"/>
+<text x="444" y="54" class="h">Published</text><text x="566" y="54" class="s">files under an outputs.publish folder, e.g. data/</text>
+<text x="566" y="76" class="s">repo folders, successful runs only; also archived</text>
+<rect class="ba" x="428" y="108" width="552" height="58" rx="8"/>
+<text x="444" y="132" class="h">Committed</text><text x="566" y="132" class="s">outputs.commit matches, then every figure + .data.csv</text>
+<text x="566" y="154" class="s">results folder in git, permanent; 25 MB a run, 50 a file</text>
+<rect class="b" x="428" y="186" width="552" height="58" rx="8"/>
+<text x="444" y="210" class="h">Archived</text><text x="566" y="210" class="s">everything else, plus a copy of the record</text>
+<text x="566" y="232" class="s">artifact oda-archive-&lt;id&gt;, 1 to 90 days, default 90</text>
+<path class="ln" d="M520,244 V262" marker-end="url(#h4)"/>
+<text x="530" y="258" class="s">keep</text>
+<rect class="b" x="428" y="264" width="552" height="58" rx="8"/>
+<text x="444" y="288" class="h">Kept</text><text x="566" y="288" class="s">the archive as release run-&lt;id&gt;, when keep is on</text>
+<text x="566" y="310" class="s">permanent until you delete it; not billed as storage</text>
+<rect class="b" x="428" y="342" width="552" height="58" rx="8"/>
+<text x="444" y="366" class="h">Not saved</text><text x="566" y="366" class="s">matches outputs.archive_exclude</text>
+<text x="566" y="388" class="s">regenerable files, by design (e.g. **/*.npz)</text>
+</svg></div><div class="sv dn"><svg class="d" viewBox="0 0 380 442" role="img" aria-label="Each output goes to one tier: published, committed, archived (kept as a release with keep), or not saved."><defs><marker id="n4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker></defs><rect class="bo" x="60" y="10" width="260" height="58" rx="9"/><text x="190.0" y="34" text-anchor="middle" class="h">Your command's outputs</text><text x="190.0" y="56" text-anchor="middle" class="mono">{out}</text><path class="ln" d="M190,68V90" marker-end="url(#n4)"/><rect class="ba" x="10" y="92" width="360" height="60" rx="9"/><text x="24" y="116" class="h">Published</text><text x="24" y="138" class="s">under a publish folder; updates repo folders</text><rect class="ba" x="10" y="162" width="360" height="60" rx="9"/><text x="24" y="186" class="h">Committed</text><text x="24" y="208" class="s">commit patterns and figures; permanent</text><rect class="b" x="10" y="232" width="360" height="60" rx="9"/><text x="24" y="256" class="h">Archived</text><text x="24" y="278" class="s">everything else; 1 to 90 days</text><rect class="b" x="10" y="302" width="360" height="60" rx="9"/><text x="24" y="326" class="h">Kept</text><text x="24" y="348" class="s">with keep: the archive as a release</text><rect class="b" x="10" y="372" width="360" height="60" rx="9"/><text x="24" y="396" class="h">Not saved</text><text x="24" y="418" class="s">matches outputs.archive_exclude</text></svg></div>
+<figcaption>Every file the command writes lands in exactly one tier.</figcaption>
+</figure>
+<div class="tw wide"><table>
+<thead><tr><th>Tier</th><th>Where</th><th>How long</th><th>Limits</th></tr></thead>
+<tbody>
+<tr><td>Committed</td><td>The run's results folder, with <code>run_record.json</code></td><td>Permanent, in git history even after deletion</td><td><code>commit_max_mb</code> 25 per run (named and published files together), <code>commit_max_file_mb</code> 50 (at most 100, GitHub's own limit); warning above 5 MB a file. Figures are committed after named files, while they fit. A chat-saved analysis commits everything in <code>{out}</code>. An existing results folder is never overwritten.</td></tr>
+<tr><td>Published</td><td>Repository folders listed in <code>outputs.publish</code>, filled from <code>{out}/&lt;folder&gt;/</code></td><td>Permanent; files are added or replaced, never deleted</td><td>Counts toward the commit caps; never written through a link; not for chat-saved analyses.</td></tr>
+<tr><td>Archived</td><td>Artifact <code>oda-archive-&lt;run id&gt;</code> on the run's page, with a provisional copy of the record; <code>oda fetch &lt;id&gt;</code> downloads it</td><td><code>retention_days</code>, 1 to 90, default 90</td><td>GitHub's artifact storage allowance.</td></tr>
+<tr><td>Kept</td><td>Release <code>run-&lt;run id&gt;</code>, asset <code>oda-archive-&lt;run id&gt;.zip</code></td><td>Until you delete it</td><td>Not counted in billed storage.</td></tr>
+<tr><td>Not saved</td><td>Nowhere</td><td></td><td>Matches <code>outputs.archive_exclude</code></td></tr>
+<tr><td><code>uv.lock</code></td><td>Its own path, under <code>lock: auto</code></td><td>Committed with the results</td><td>Only if nobody changed it on the branch meanwhile.</td></tr>
+</tbody></table></div>
+<p>The committed <code>run_record.json</code> is the final one; the archive's copy is written before the commit and lacks the commit details. Internal artifacts that pass work between jobs (the plan, the staged data, library source, and analyze's outputs) expire after one day; record deletes the staged data and library source as its last step.</p>
+
+<h3 id="figures">Figures</h3>
+<p>Every figure file a run writes (PNG, JPEG, SVG, PDF, TIFF, EPS, GIF, WebP) is committed, named or not, while it fits within the caps (otherwise it is archived with the warning <code>figures_not_committed</code>; a fetch commits none). ODA's figure guidance, which Claude follows when it writes an analysis (ODA does not check figures), uses Nature's specifications as the default:</p>
+<ul>
+<li>Sized at print width: 89 mm single column, 120 to 136 mm one and a half, 183 mm double; at most 247 mm tall.</li>
+<li>Sans-serif text at 5 to 7 pt; panel labels 8 pt bold lower case; units in axis labels; no thousands separators.</li>
+<li>No title and no gridlines inside the figure (the caption goes in <code>summary.md</code>); a closed 0.5 pt frame, ticks outward, lines 1 pt, markers 3 pt; legends without frames, outside the data.</li>
+<li>Color-blind-safe Okabe-Ito colors (<code>#000000 #E69F00 #56B4E9 #009E73 #0072B2 #D55E00 #CC79A7 #F0E442</code>, yellow for fills only); viridis or cividis for continuous scales, never jet. Error bars say SD, SEM or CI, and n.</li>
+<li>Each figure saved twice: a 300 dpi PNG and a vector PDF with the text kept as text; and its plotted numbers beside it as <code>&lt;name&gt;.data.csv</code>.</li>
+<li>Font: TeX Gyre Heros, a free font with Helvetica's letter shapes, shipped with ODA (GUST Font License) so every run looks the same; the run exposes its folder as <code>ODA_FONTS</code>.</li>
+</ul>
+<p>The analysis template keeps the computing (<code>analyse()</code>, one table per figure) apart from the drawing (<code>plot_&lt;name&gt;()</code>, from that table only), and its <code>--replot</code> option redraws a figure from its <code>.data.csv</code>. That is how a claude.ai chat shows you a committed figure: it reads the table, redraws it with the same code and font, and attaches the PNG and PDF (tables over about 50 KB are linked instead). Any of these defaults can be changed by asking. The starter example that setup creates is simpler: it saves a PNG only.</p>
+</section>
+
+<!-- 8 -->
+<section id="security">
+<h2>8. Security and data</h2>
+<h3>Secrets</h3>
+<ul>
+<li><strong>No personal access tokens, anywhere.</strong> ODA never asks for, accepts, stores, or prints one. GitHub access is your own <code>gh</code> login or your browser. If a token ever appears in a chat, revoke it.</li>
+<li>The secrets are <code>DATA_SA_KEY</code> or <code>DATA_RCLONE_CONF</code>, <code>DATA_FOLDER_ID</code> to <code>DATA_FOLDER_ID_8</code>, and <code>LIB_KEY_1</code> to <code>LIB_KEY_4</code>, all GitHub Actions repository secrets. <code>oda init</code> and <code>oda library add</code> send them with <code>gh secret set</code> on standard input; route B pastes them in Settings. Claude never reads a key file: it passes the path, or you paste at a hidden prompt.</li>
+<li>Never paste a key into a chat, email, Slack, code, or a notebook. If you did, delete that key in Google Cloud and make a new one. Delete the downloaded key file after setup.</li>
+<li>Use a separate key per project, so each can be revoked alone.</li>
+<li><strong>Keyless login is not supported in ODA 1.0.</strong> Google's Workload Identity Federation, which would let a run prove itself to Google without a stored key, is not built; the key file stored as a GitHub secret is the only Drive route.</li>
+</ul>
+<h3 id="rotate">Rotating a key</h3>
+<ol>
+<li>In Google Cloud, <strong>IAM &amp; Admin</strong>, <strong>Service Accounts</strong>, your account, <strong>Keys</strong>, <strong>Add key</strong>, JSON.</li>
+<li>Store it: <code>gh secret set DATA_SA_KEY &lt; key.json</code> from the project folder, or paste it in Settings, Secrets and variables, Actions, <code>DATA_SA_KEY</code>, Update.</li>
+<li>Run a dry run to confirm it works, then delete the old key in the same Keys page, and delete the downloaded file.</li>
+</ol>
+<p>Rotate when someone who handled the key leaves, when a key may have been exposed, or on whatever schedule your institution sets. A deploy key for a private library is replaced the same way with <code>oda library add</code>, then the old one deleted from that library's Settings, Deploy keys.</p>
+
+<h3>Read-only data access</h3>
+<p>Drive is read-only twice over: the service account sees only folders shared with it as Viewer, and rclone runs with the <code>drive.readonly</code> scope. For other storage, choose read-only access where the service offers it (OneDrive's read scope, an S3 key allowing List and Get); Dropbox and iCloud logins can write, though ODA never does.</p>
+
+<h3>Compartments</h3>
+<p>As <a href="#how">section 6</a> shows, the job that holds the key runs only ODA's own code; the job that runs your code holds no secret and cannot write to the repository; the job that writes runs nothing it received. Record never writes outside this run's results folder, declared publish folders (successful runs only), and <code>uv.lock</code> under <code>lock: auto</code>, refuses links, never overwrites an earlier run's folder, and validates the record before saving it.</p>
+
+<h3 id="protect">Protecting ODA's own files</h3>
+<p>ODA protects secrets from analysis code, not the repository from people who can push to it. ODA's own code runs from the repository's <code>.oda/</code> and <code>.github/workflows/</code>, so anyone with write access could change it; ODA detects such edits and warns (<code>oda_files_edited</code>) but does not prevent them. Any push that adds or changes <code>analyses/*/run.py</code> starts a run. For a shared repository:</p>
+<ul>
+<li>Give write access only to people who should run analyses; give everyone else read.</li>
+<li>Add a <code>CODEOWNERS</code> file naming the owner for <code>/.oda/</code> and <code>/.github/workflows/</code>, and a GitHub ruleset or branch protection rule that requires the code owner's review for changes to those paths. Requiring pull requests for <em>every</em> change to the default branch would also block chat-saved analyses and record's own commits, so scope the rule to those paths, or allow <code>github-actions[bot]</code> and the people who save analyses to bypass it.</li>
+<li>GitHub's own rules decide whether an organization plan is needed for these features on a private repository; check GitHub's documentation.</li>
+</ul>
+
+<h3>Supply chain</h3>
+<ul>
+<li>Every GitHub action is pinned to a full commit SHA (checkout 7.0.1, setup-python 7.1.0, upload-artifact 7.0.2, download-artifact 8.0.2).</li>
+<li>ODA's own Python dependencies are installed with <code>--require-hashes</code> in stage and record; rclone 1.76.0 is checked against a pinned SHA-256; uv is pinned to 0.11.32.</li>
+<li>Deploy keys are read-only, one per library per project, held in an ssh-agent for one step, with GitHub's SSH host key checked first.</li>
+<li>Dependabot proposes updates to your locked packages.</li>
+</ul>
+
+<h3>What a malicious or mistaken script could and could not do</h3>
+<div class="grid">
+<div class="card"><h4>Could</h4><ul>
+<li>Read the staged data and any private library source handed to analyze.</li>
+<li>Use the network: no outbound restriction is configured, so it could send that data elsewhere.</li>
+<li>Write files into <code>{out}</code>, which record commits only into this run's folder, within the caps (and into publish folders the project declared; never for chat-saved analyses).</li>
+<li>Print data into the job log, which anyone who can read the repository can read.</li>
+<li>Report false package or runner details (schema-checked, but only as trustworthy as your dependencies).</li>
+<li>Spend minutes up to the timeout.</li></ul></div>
+<div class="card"><h4>Could not</h4><ul>
+<li>Read the Drive key, the rclone login, folder IDs or deploy keys: they are not on its machine.</li>
+<li>Push to the repository or change workflows: its token is read-only and not left in <code>.git</code>, and its copy of the repository is read-only.</li>
+<li>Write outside <code>{out}</code> into what record commits, or overwrite another run's results.</li>
+<li>Write to Drive.</li></ul></div>
+</div>
+<p>So the protection against a bad script is reviewing what runs: every <code>run.py</code> is a visible commit, kept beside its results. Validate your own scripts before trusting them; Claude can help review.</p>
+
+<h3>Your gh login and Claude Code</h3>
+<p>On a computer, the <code>oda</code> command and Claude Code act through your own <code>gh</code> login, with your permissions on GitHub: whatever you can do in the repository, a Claude Code session you approve can do. Claude Code asks before running commands unless you have allowed them. Log out with <code>gh auth logout</code> on a shared machine.</p>
+
+<h3 id="where">Where your data goes</h3>
+<p>Rows marked <em>external</em> describe another company's service; their terms and settings, not ODA, decide them. Check those terms and your agreement before using sensitive data.</p>
+<div class="tw wide"><table>
+<thead><tr><th>Where</th><th>What</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>GitHub-hosted runners <em>(external)</em></td><td>The staged data, your code, and its outputs while a job runs, on machines in GitHub's data centers; each runner is discarded after its job.</td><td>The job; see GitHub's documentation on hosted runners.</td></tr>
+<tr><td>Internal run artifacts</td><td>Staged data and library source (<code>oda-data</code>, <code>oda-libs</code>), the plan, analyze's outputs (<code>oda-out</code>).</td><td>Record deletes data and libraries at its end; all expire after 1 day.</td></tr>
+<tr><td>Actions logs <em>(external)</em></td><td>Everything a job prints, including anything your command prints. Secrets are masked; data your script prints is not.</td><td>The repository's log retention setting (Settings, Actions, General).</td></tr>
+<tr><td>The repository</td><td>Committed results, records (file names and fingerprints, not contents) and published folders.</td><td>Permanent, in git history even after deletion.</td></tr>
+<tr><td>Archives and releases</td><td>Outputs not committed.</td><td>Up to 90 days; releases until deleted.</td></tr>
+<tr><td>GitHub secrets <em>(external)</em></td><td>The keys and folder IDs, stored encrypted by GitHub.</td><td>Until deleted.</td></tr>
+<tr><td>Google</td><td>Nothing new: the service account reads only folders shared with it, read-only.</td><td></td></tr>
+<tr><td>Anthropic <em>(external)</em></td><td>Only what enters a conversation or a Claude Code session: messages, attached and fetched files, repository files read through a connector, and in Claude Code on the web the cloned repository. Never the data key.</td><td>As Anthropic's terms and your Claude plan's settings state.</td></tr>
+<tr><td>ODA's developer</td><td>Nothing. The client talks only to GitHub, through your login.</td><td></td></tr>
+</tbody></table></div>
+
+<h3>How to revoke everything</h3>
+<ol>
+<li>Unshare the data folders from the service account's email (immediate).</li>
+<li>Delete the service account's keys in Google Cloud, or the whole service account or project.</li>
+<li>Delete the repository's secrets (Settings, Secrets and variables, Actions) and any deploy keys on private libraries.</li>
+<li>Remove collaborators who no longer need access; disable or delete the repository if the project is over.</li>
+<li>Revoke any storage login used with rclone at that service.</li>
+</ol>
+
+<h3>Best practices</h3>
+<ul>
+<li>Ask first if the data is sensitive (human subjects, an ethics protocol, a data-use agreement): runs copy staged files to GitHub's computers and commit results to GitHub. Check the agreement allows that, and prefer your institution's Google and GitHub accounts (<a href="#google">section 4</a>).</li>
+<li>Keep the repository private while data or results are unpublished. On a public repository, results, logs, and artifacts are public.</li>
+<li>Share only the folders a project needs. Give collaborators read access unless they should start runs.</li>
+<li>Do not print raw data to the log; write it to <code>{out}</code> if it should be kept.</li>
+<li>Committed results stay in git history even after you delete them; only deleting or rewriting the repository removes them. Keep <code>{out}</code> to what should be kept.</li>
+</ul>
+</section>
+
+<!-- 9 -->
+<section id="limits">
+<h2>9. Limits and costs</h2>
+<h3 id="costs">Costs and who pays</h3>
+<ul>
+<li><strong>GitHub minutes</strong> come from the account or organization that owns the project repository, whoever starts the run. In an organization, the allowance is shared across all its private repositories (GitHub's rule). Public repositories have unlimited minutes, but would make code, results, and logs public.</li>
+<li>GitHub's free allowance for private repositories is currently 2,000 standard Linux minutes a month and 500 MB of artifact storage, shared with GitHub Packages and metered over time. Paid GitHub plans include more. <strong>At the limit</strong>, GitHub stops starting runs until the monthly allowance resets, unless the owner has set up billing and a spending limit above zero (GitHub's behavior; check GitHub's current billing pages, which can change).</li>
+<li><strong>Claude</strong>: using ODA through Claude needs a paid Claude plan that includes Claude Code (for the computer, web, and mobile routes) or connectors (for claude.ai chats). Check Anthropic's current plans. The Run button and the <code>oda</code> command need no Claude plan.</li>
+<li><strong>Google Cloud</strong>: a service account reading Drive costs nothing; no billing account is needed for it.</li>
+<li><strong>ODA</strong>: free for noncommercial use (<a href="#licence">license</a>).</li>
+</ul>
+<h3>Specs</h3>
+<div class="tw wide"><table>
+<thead><tr><th>Limit</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Machine</td><td>GitHub's standard <code>ubuntu-latest</code> runner: 2 cores, about 7 GB of memory. No GPU, and no choice of machine size.</td></tr>
+<tr><td>Run length</td><td>GitHub stops any job at 360 minutes. ODA stops your command at <code>run.timeout_minutes</code>, default and maximum 350 (higher values are cut to 350 with a warning), leaving analyze 10 minutes to save outputs; the analyze job's limit is the timeout plus 10. At ODA's timeout the command's whole process group gets SIGTERM, 20 seconds' grace, then SIGKILL. A timed-out run keeps what it wrote.</td></tr>
+<tr><td>Other jobs</td><td>GitHub job timeouts set by ODA: stage 30 minutes (all fetching must fit), record 15, the analyses lister 5.</td></tr>
+<tr><td>A small run's cost</td><td>The starter example measured 11, 24, and 15 s for its three jobs (62 s wall-clock); billed as about 1 to 3 minutes, depending on how GitHub rounds each job. So hundreds of small runs a month fit in the free allowance; one 57-minute sweep leaves room for about 35.</td></tr>
+<tr><td>Committed outputs</td><td>25 MB per run, 50 MB per file (adjustable to 100, GitHub's hard limit); warning above 5 MB a file.</td></tr>
+<tr><td>Archives</td><td>1 to 90 days (default 90); with keep, a permanent release, not billed as storage.</td></tr>
+<tr><td>Data</td><td>8 folders. With an expected range set, the file count must stay inside <code>expect_files</code>; the template and the Drive starter set <code>[1, 20000]</code>.</td></tr>
+<tr><td>Fetches</td><td>1,000 files and 1,000 MB each.</td></tr>
+<tr><td>Private code</td><td>4 repositories in total, owned by the same account or organization as the project.</td></tr>
+<tr><td>Chat-saved analyses</td><td>1 per push; a prefilled link holds about 6 KB of script.</td></tr>
+<tr><td>Schedules</td><td>At most hourly through <code>oda schedule</code>; times in UTC.</td></tr>
+<tr><td>Chat waiting</td><td>About a minute between checks, up to about 20 minutes in one reply.</td></tr>
+</tbody></table></div>
+<p>Each run is self-contained: if analysis dies part way, outputs are still recorded, but the same run cannot be resumed; a job longer than the limit must be split, for example into profiles. Data past tens of gigabytes starts to go beyond what ODA 1.0 was designed for. Most analyses come nowhere near these limits: iterative rounds of model training, with pre- and post-processing, have run as a single request with results delivered in under an hour.</p>
+
+<h3 id="gaps">Limitations and considerations</h3>
+<ul>
+<li><strong>No local or offline mode.</strong> Runs need GitHub. A self-hosted mode may come later; it is not built in ODA 1.0.</li>
+<li><strong>Changed data is not flagged.</strong> The record fingerprints every input, so you can prove which files a run used and compare two runs, but ODA keeps no copy of the data and does not warn when inputs differ from the previous run. If a file in Drive is overwritten, a rerun reads the new one (<a href="#cite">citing a run</a>).</li>
+<li><strong>Analysis code has network access</strong> and sees the staged data (section 8).</li>
+<li><strong>No keyless Google login</strong> (Workload Identity Federation): a stored key is required for Drive.</li>
+<li><strong>Not yet measured:</strong> non-Drive storage on GitHub's runners; how long one chat reply can wait and when the notification arrives; creating a schedule through a prefilled link, and how late GitHub starts scheduled runs.</li>
+<li><strong><code>run.setup</code> shares the timeout.</strong> Setup and the command are each allowed the full timeout, but the job's limit is timeout plus 10 minutes, so a long setup can let GitHub stop the job before ODA's own timeout fires.</li>
+<li><strong>A protected default branch keeps web sessions' results on their branch.</strong> If the default branch only accepts reviewed changes, ODA cannot copy a Claude Code on the web session's analysis onto it; the results stay on the session's <code>claude/</code> branch, and the run says so. Merge that branch to keep them.</li>
+<li><strong>Built for Claude.</strong> The skill is Claude's; other assistants are not yet supported with ODA 1.0, although the engine itself needs no assistant.</li>
+</ul>
+</section>
+
+<!-- 10 -->
+<section id="failing">
+<h2>10. Troubleshooting</h2>
+<p>Every run that gets past checking <code>oda.yml</code> leaves a record and whatever it wrote, because record always runs; an invalid <code>oda.yml</code> stops the run before a record can be written, with an error naming the field. Read the record's <code>status</code>, <code>exit_code</code>, and <code>warnings</code>, then the failed job's log on the run page, or simply ask Claude, which reads them for you. The setup steps are also in the skill, so you can always ask for setup help.</p>
+<div class="tw wide"><table>
+<thead><tr><th>What you might see</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>oda: command not found</code></td><td>The terminal has not picked up uv's tool folder</td><td><code>uv tool update-shell</code>, then a new terminal</td></tr>
+<tr><td><code>oda init</code> says the repository already holds files</td><td>ODA sets up only in a new, empty repository</td><td>Make a new private repository; bring code in afterwards as files, a library or a code repository</td></tr>
+<tr><td><code>--key: there is no file at C:Users...</code></td><td>Git Bash removed the backslashes</td><td>Quote the path with forward slashes, or use PowerShell</td></tr>
+<tr><td>The hidden folder prompt ignores typing</td><td>Some Windows terminals</td><td>Use PowerShell, or set <code>ODA_FOLDER_ID</code> to the link first</td></tr>
+<tr><td><code>HTTP 404 ... oda-run.yml</code> right after setup</td><td>GitHub is still registering the new workflow</td><td>Wait a minute; <code>oda run --dry-run</code></td></tr>
+<tr><td>stage fails: an <code>oda.yml</code> error, no record</td><td>The file is invalid</td><td>The message names the field and line, what was expected and an example; <code>oda validate</code> checks it locally</td></tr>
+<tr><td>stage fails: "Google Drive API has not been used" or "access not configured"</td><td>The Drive API is not enabled</td><td>Enable it in the Google Cloud project, rerun</td></tr>
+<tr><td>stage fails: <code>DATA_SA_KEY</code> or <code>DATA_FOLDER_ID</code> (or <code>DATA_RCLONE_CONF</code>) is not set</td><td>A secret is missing</td><td>Settings, Secrets and variables, Actions</td></tr>
+<tr><td>A dry run stages 0 files, or "not found"</td><td>The folder is not shared with the service account's email, or the folder secret names another folder</td><td>Check both; also check <code>data.include</code></td></tr>
+<tr><td>stage fails at <code>expect_files</code></td><td>The patterns match more or fewer files than the range allows</td><td>Fix <code>data.include</code>, or widen the range</td></tr>
+<tr><td>stage fails after weeks of working, with rclone</td><td>The storage login expired</td><td><code>rclone config reconnect &lt;name&gt;:</code>, store it again</td></tr>
+<tr><td>A fetch fails within a minute and lists folders</td><td>The patterns matched nothing</td><td>Correct the patterns from the listed top level</td></tr>
+<tr><td><code>install_failed</code></td><td>Most often a stale <code>uv.lock</code>; or a package that will not install</td><td><code>oda lock</code> and commit, or <code>lock: auto</code>; check <code>pyproject.toml</code></td></tr>
+<tr><td><code>setup_failed</code></td><td><code>run.setup</code> failed</td><td>Read the log; fix the setup commands</td></tr>
+<tr><td>analyze fails in your command</td><td>Your code raised an error</td><td>Partial outputs are saved; ask Claude to read the log and fix the script, rerun the cheap profile</td></tr>
+<tr><td><code>timeout</code></td><td>The command hit <code>run.timeout_minutes</code></td><td>Raise it (at most 350), make the work cheaper, or split it</td></tr>
+<tr><td><code>no_output_files</code></td><td><code>{out}</code> was left empty, usually because figures were shown with <code>plt.show()</code> instead of saved</td><td>Save figures with <code>savefig</code> to <code>{out}</code></td></tr>
+<tr><td><code>commit_cap_exceeded</code>, <code>figures_not_committed</code></td><td>Outputs over the size caps</td><td>Commit less (summaries, not arrays), raise the caps, or rely on the archive</td></tr>
+<tr><td>Results not committed after a race</td><td>Another commit kept landing during five push attempts</td><td>Results are in the archive; rerun if needed</td></tr>
+<tr><td><code>oda_files_edited</code></td><td>Someone changed ODA's generated files</td><td>Restore them with <code>oda init</code></td></tr>
+<tr><td>Runs stop starting</td><td>The owner's GitHub minutes are used up</td><td>Wait for the monthly reset, or set up billing (<a href="#costs">costs</a>)</td></tr>
+<tr><td>A schedule never fires</td><td>Not yet measured how late GitHub starts schedules</td><td>Check the Actions tab first; run it once by hand</td></tr>
+</tbody></table></div>
+<p>Failed runs still use minutes for the time each job ran. A stage failure still bills stage and record, about a minute or two.</p>
+</section>
+<section id="faq">
+<h2>11. Frequently asked questions</h2>
+<div class="faq">
+<h3>General</h3>
+<h4>What if I have new data?</h4>
+<p>Every run fetches the current contents of the shared folders, so new files are included, provided they match <code>data.include</code> and the count stays inside <code>expect_files</code>. Changed files are not flagged (<a href="#gaps">limitations</a>).</p>
+<h4>What if I want to standardize an analysis or figure format?</h4>
+<p>Every run already keeps its code, settings, and record, and figures follow Nature's style by default. Beyond that: use a public library (for example electropycal for FSCV peak extraction and plotting), publish your own, add your own private library or code repository, copy your scripts into the project, or describe your standards and let Claude write and refine the script. A reusable multi-step pipeline described in a chat becomes a saved analysis folder (with its own config, and a schedule if you like); it becomes a named profile in <code>oda.yml</code>, which may have its own command, when you or Claude Code edit that file.</p>
+<h4>What is required to use ODA?</h4>
+<p>A GitHub account; a paid Claude plan if you want to use Claude (<a href="#costs">costs</a>); internet access; and permission for GitHub (and, for what you share, Anthropic) to handle your data. A Google Cloud project is needed only for Drive data. Setup routes A and C also need git, <code>gh</code>, and uv. See <a href="#setup">section 4</a>.</p>
+<h4>How can I trust ODA's results?</h4>
+<p>Each run's record names the exact code commit, the config, every package and version, every input file's fingerprint, every output's fingerprint, and warnings; its label says whether it is citable (<code>locked</code>), fine for exploring (<code>recorded</code>), or not to cite (<code>dev</code>). The script that ran sits beside the results. Read the script before relying on a result.</p>
+<h4>Do I need to keep my device open?</h4>
+<p>No. Runs happen and are stored in the cloud; read results from any device. Two exceptions: setup, and a chat reply that is waiting for a run (the run itself carries on if you close it).</p>
+<h4>What if I don't store my data with Google Drive?</h4>
+<p>One rclone remote covers OneDrive, Dropbox, S3, SFTP, WebDAV, and more; data only on a computer can be synced into Google Drive for desktop; a few MB can live in the repository. Details and caveats in <a href="#rclone">section 4</a>.</p>
+
+<h3>For everyone</h3>
+<h4>Do I need to know how to code?</h4>
+<p>No. Claude can write the analysis scripts.</p>
+<h4>Can I really do everything from my phone?</h4>
+<p>Daily use, yes: Claude Code in the Claude mobile app, a claude.ai chat with a GitHub connector, or the Run button in a phone browser. First setup works in a phone browser (route B), but making and pasting the key file is awkward there.</p>
+<h4>Can I use ODA without Claude?</h4>
+<p>Yes. The Run button, the <code>oda</code> command, and committing <code>analyses/&lt;name&gt;/run.py</code> by hand all start runs. Claude writes scripts, sets up, reads records, and redraws figures.</p>
+<h4>What file formats can my data be in?</h4>
+<p>Any. ODA copies files as they are and never opens them; your script reads them. CSV, Excel, instrument exports, images, HDF5, and binary formats all work, as long as Python (or whatever your analysis uses) can read them.</p>
+<h4>I am not a programmer. How do I check a result?</h4>
+<p>Ask Claude to explain the script line by line in plain words, and to check it against a case you know the answer to (a known sample, a hand calculation, an earlier figure). Look at the record: <code>status</code> success, no surprising warnings, the input count you expected. Ask a colleague who codes to read <code>run.py</code> before a result goes into a paper. A plausible figure is not proof the script did what you intended.</p>
+<h4>Windows or Mac?</h4>
+<p>Both, and Linux; the client is tested on Windows and macOS. Runs always happen on GitHub's Linux machines.</p>
+
+<h3 id="faq-labs">For supervisors and labs</h3>
+<h4>Who owns the results and the analysis code?</h4>
+<p>You: they live in your own repository. ODA's license covers ODA's software, not your outputs or your own code.</p>
+<h4>Is it free for us? Can a company use it?</h4>
+<p>Free for any noncommercial purpose, including universities, charities, public research organizations, and government, whatever the funding. Commercial use, including work for a company, an industry-sponsored project whose results the sponsor uses commercially, or a spin-out, needs permission; if you are unsure whether your use is commercial, ask (<a href="#licence">license</a>).</p>
+<h4>Which runs can be cited in a paper?</h4>
+<p>Those labeled <code>locked</code>, together with <code>repo.commit</code>, and the run id, with the inputs kept so the run can be repeated (<a href="#cite">citing a run</a>). Lock a <code>recorded</code> analysis and rerun it before reporting.</p>
+<h4>What happens when a student leaves?</h4>
+<p>Best avoided in advance: keep the repository in a lab GitHub organization and the Google Cloud project under a lab or institutional account. If the student owned them, transfer the repository to the lab, create a new service account key under an account the lab controls, store it as the secret, share the folders with that service account, and delete the old key. See <a href="#lab">ownership and graduation</a>.</p>
+
+<h3>For people who write code</h3>
+<h4>Other languages, or system packages?</h4>
+<p>The command is any shell command, and <code>run.setup</code> runs shell commands before it (R packages, system tools), with no secrets. Python comes from <code>run.python</code>.</p>
+<h4>Can I run it on my laptop the same way?</h4>
+<p>There is no local mode, but an analysis is an ordinary script: <code>uv sync --locked</code>, then <code>uv run python run.py --out out --config configs/quick.yml</code> works on your machine, and <code>oda fetch &lt;id&gt;</code> downloads a run's archive.</p>
+<h4>Can I add ODA to a repository I already have?</h4>
+<p>No; make a new project repository and bring the code in as files, a private library, or a code repository.</p>
+<h4>Can I use code from someone else's private repository, or my lab's organization?</h4>
+<p>Private code must be owned by the same account or organization as the project repository; put both in your lab's organization and it works. Code owned by someone else cannot be used in ODA 1.0: copy the files in, or publish it as a public package.</p>
+<h4>Two runs at once?</h4>
+<p>Allowed. Each run commits only its own folder and replays its files over any commit that landed first.</p>
+<h4>How should I write analysis code that will not fail silently?</h4>
+<p>Save figures, never only <code>plt.show()</code>; never wait for keyboard input; read <code>ODA_CORES</code> instead of a hard-coded <code>n_jobs</code>; write only to <code>{out}</code>; avoid values derived from whatever subset is present; pin your packages.</p>
+
+<h3>For IT and security reviewers</h3>
+<h4>Does Claude ever see the data key?</h4>
+<p>No. <code>oda init</code> reads the key file and sends it to GitHub; during runs, the key reaches only stage. <a href="#security">Section 8</a> covers the rest: secrets, supply chain, what each party sees, and revocation.</p>
+</div>
+</section>
+
+
+<!-- 12 -->
+<section id="reference">
+<h2>12. Reference</h2>
+<h3 id="odayml"><code>oda.yml</code></h3>
+<p>Checked against a published JSON Schema on every run and by <code>oda validate</code>. Unknown fields are errors. Every error names the field and line, says what was expected and gives an example; YAML traps (an unquoted <code>3.10</code>, which reads as 3.1; tabs; unquoted yes, no, on, or off; duplicate keys) are caught, and typos get a "did you mean".</p>
+<div class="tw wide"><table>
+<thead><tr><th>Field</th><th>Default</th><th>Allowed, and meaning</th></tr></thead>
+<tbody>
+<tr><td><code>oda</code></td><td>required</td><td><code>1</code>, the format version</td></tr>
+<tr><td><code>name</code></td><td>required</td><td>1 to 64 letters, digits, <code>. _ -</code>, no spaces; shown on runs</td></tr>
+<tr><td><code>run.command</code></td><td>required</td><td>One shell command; <code>{data}</code>, <code>{out}</code>, <code>{config}</code>, <code>{code}</code> become paths</td></tr>
+<tr><td><code>run.python</code></td><td><code>"3.11"</code></td><td>A quoted <code>3.x</code> version</td></tr>
+<tr><td><code>run.install</code></td><td>see right</td><td>The one dependency file (<code>uv.lock</code>, <code>requirements.txt</code> or <code>pyproject.toml</code>), a relative path. Default: <code>uv.lock</code> if present, else <code>requirements.txt</code></td></tr>
+<tr><td><code>run.timeout_minutes</code></td><td>350</td><td>1 to 360; above 350 is cut to 350 with a warning</td></tr>
+<tr><td><code>run.setup</code></td><td>none</td><td>Shell commands before the command, same environment, no secrets</td></tr>
+<tr><td><code>run.private_libraries</code></td><td><code>[]</code></td><td><code>owner/repo</code> packages owned by the same account or organization as the project, locked in <code>uv.lock</code></td></tr>
+<tr><td><code>run.code_repos</code></td><td><code>[]</code></td><td><code>owner/repo</code> (latest commit) or <code>owner/repo@&lt;commit&gt;</code> (pinned); same account or organization; with libraries, 4 at most</td></tr>
+<tr><td><code>lock</code></td><td><code>manual</code></td><td><code>manual</code> (you run <code>oda lock</code>) or <code>auto</code> (ODA updates and commits <code>uv.lock</code>)</td></tr>
+<tr><td><code>profiles</code></td><td>one profile, <code>default</code></td><td>Names of lower-case letters, digits, <code>_ -</code>, up to 32; the first is the default</td></tr>
+<tr><td><code>profiles.&lt;n&gt;.config</code></td><td>none</td><td>A config file in the repository, passed as <code>{config}</code> and copied into the record</td></tr>
+<tr><td><code>profiles.&lt;n&gt;.command</code></td><td><code>run.command</code></td><td>A command for this profile only</td></tr>
+<tr><td><code>data.source</code></td><td>required</td><td><code>drive</code>, <code>rclone</code>, <code>repo</code> or <code>none</code></td></tr>
+<tr><td><code>data.include</code></td><td><code>["**"]</code></td><td>Patterns to fetch; required for <code>repo</code></td></tr>
+<tr><td><code>data.exclude</code></td><td><code>[]</code></td><td>Patterns to skip; a whole-folder pattern (<code>old/**</code>) is pruned while listing</td></tr>
+<tr><td><code>data.expect_files</code></td><td>none (a warning for Drive or rclone)</td><td><code>[min, max]</code>; the run fails outside it</td></tr>
+<tr><td><code>outputs.commit</code></td><td><code>[]</code></td><td>Patterns, relative to <code>{out}</code>, to commit (figures are committed anyway)</td></tr>
+<tr><td><code>outputs.commit_max_mb</code></td><td>25</td><td>Total per run</td></tr>
+<tr><td><code>outputs.commit_max_file_mb</code></td><td>50</td><td>Per file, at most 100</td></tr>
+<tr><td><code>outputs.archive_exclude</code></td><td><code>[]</code></td><td>Patterns never saved anywhere</td></tr>
+<tr><td><code>outputs.retention_days</code></td><td>90</td><td>Archive life, 1 to 90</td></tr>
+<tr><td><code>outputs.keep</code></td><td><code>false</code></td><td>Every run also makes a release</td></tr>
+<tr><td><code>outputs.publish</code></td><td><code>[]</code></td><td>Repository folders a successful run updates from <code>{out}/&lt;folder&gt;/</code>; not in <code>.github</code>, <code>.oda</code>, <code>results</code> or <code>analyses</code>; not nested</td></tr>
+<tr><td><code>schedule</code></td><td>none</td><td><code>daily</code>, <code>weekly</code> or a 5-field cron; applied by <code>oda init</code></td></tr>
+<tr><td><code>dev</code></td><td><code>false</code></td><td>Every run exploratory, under <code>results/dev/</code></td></tr>
+</tbody></table></div>
+<p class="small">Patterns: <code>*</code> within one folder, <code>?</code> one character, <code>**</code> any number of folders (<code>**/*.csv</code> matches <code>a.csv</code> and <code>s1/deep/a.csv</code>); case-sensitive; relative, forward slashes, no <code>..</code>.</p>
+<pre class="long"><code>oda: 1                          <span class="c"># format version</span>
+name: dopamine-sensitivity      <span class="c"># shown on runs</span>
+
+run:
+  command: python analysis/run.py --data {data} --out {out} --config {config}
+  python: "3.11"                <span class="c"># always quoted</span>
+  install: uv.lock
+  timeout_minutes: 60           <span class="c"># ODA stops the command here (at most 350)</span>
+  setup: sudo apt-get install -y r-base   <span class="c"># optional; no secrets</span>
+  private_libraries: ["you/yourlib"]      <span class="c"># your installable packages</span>
+  code_repos: ["you/scripts", "you/fitlib@0123456789abcdef0123456789abcdef01234567"]
+                                <span class="c"># at {code}/&lt;repo&gt;/; @commit pins; 4 repos in all</span>
+lock: manual                    <span class="c"># or auto</span>
+
+profiles:                       <span class="c"># the first is the default</span>
+  quick:
+    config: configs/quick.yml
+  full:
+    config: configs/full.yml
+  sweep:
+    command: python pipeline/sweep.py --data {data} --out {out} --config {config}
+    config: configs/sweep.yml
+
+data:
+  source: drive                 <span class="c"># drive | rclone | repo | none</span>
+  include: ["**/*.csv"]
+  exclude: ["old_runs/**"]
+  expect_files: [50, 5000]      <span class="c"># fail if the fetched count is outside</span>
+
+outputs:
+  commit: ["summary/**", "report.md"]   <span class="c"># figures are committed anyway</span>
+  commit_max_mb: 25
+  commit_max_file_mb: 50
+  archive_exclude: ["**/*.npz"] <span class="c"># regenerable, never saved</span>
+  retention_days: 90
+  keep: false
+  publish: [data]               <span class="c"># repo folder updated from {out}/data/</span>
+
+schedule: weekly                <span class="c"># applied by oda init</span>
+dev: false</code></pre>
+
+<h3>What your commands see</h3>
+<div class="tw"><table>
+<thead><tr><th>Name</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>{data}</code>, <code>ODA_DATA</code></td><td>The staged data folder</td></tr>
+<tr><td><code>{out}</code>, <code>ODA_OUT</code></td><td>Where to write every output</td></tr>
+<tr><td><code>{config}</code>, <code>ODA_CONFIG</code></td><td>The profile's config file</td></tr>
+<tr><td><code>{code}</code>, <code>ODA_CODE</code></td><td>The code repositories' folder; each repository is also on <code>PYTHONPATH</code></td></tr>
+<tr><td><code>ODA_CORES</code></td><td>CPUs available</td></tr>
+<tr><td><code>ODA_FONTS</code></td><td>ODA's figure font folder</td></tr>
+</tbody></table></div>
+<p class="small">Placeholders are replaced with shell-quoted paths. The command runs from a read-only copy of the repository, with one-thread numerical libraries, <code>MPLBACKEND=Agg</code>, unbuffered Python, and no keyboard input. A chat-saved analysis runs as <code>python run.py --data {data} --out {out}</code> from its own folder, with no <code>{config}</code>; its <code>run.py</code> is copied into the results, everything in <code>{out}</code> is committed within the caps, and its record names the profile <code>analysis</code>.</p>
+
+<h3 id="internals">Run internals, step by step</h3>
+<h4>0. The request</h4>
+<p>A run starts from the Run button, the <code>oda run</code> command, a schedule, or a commit of a chat-saved script (<a href="#routes">ways to start a run</a>). No runner is involved until GitHub starts the workflow.</p>
+<h4>1. stage (30-minute job limit; holds the secrets)</h4>
+<ol>
+<li>Checks out the repository without keeping its credentials, sets up Python 3.11, and installs ODA's own two dependencies (jsonschema, PyYAML and their five sub-dependencies) only if every file matches a pinned hash.</li>
+<li>Validates <code>oda.yml</code> and writes the plan: which profile, which command, which files, which limits. An invalid file stops the run here, with a message naming the field, what was expected and an example; no run record is written.</li>
+<li>If you use private libraries or code repositories: checks GitHub's SSH host key against its published fingerprint, loads the read-only deploy keys into an ssh-agent (never a file), and fetches exactly the commit locked in <code>uv.lock</code> (or a code repository's latest or pinned commit). It builds nothing, because building runs the library's code.</li>
+<li>Installs rclone 1.76.0, checked against a pinned SHA-256, and copies the files matching <code>data.include</code> and <code>data.exclude</code> from your folders, read-only. Folder IDs are masked in the log. ODA decides which files match with its own rules, then copies them with 8 transfers in parallel.</li>
+<li>Fingerprints every file (size and SHA-256), computes one fingerprint over the whole set, and, when <code>data.expect_files</code> is set, fails the run if the count is outside it.</li>
+</ol>
+<h4>2. analyze (job limit timeout + 10 minutes, at most 360; no secrets)</h4>
+<ol>
+<li>Downloads the plan, the staged data and any library source; sets up Python at <code>run.python</code> (default 3.11).</li>
+<li>Installs your packages with uv 0.11.32 into a fresh environment, from <code>uv.lock</code> (refusing a lock that no longer matches <code>pyproject.toml</code>, unless <code>lock: auto</code> lets it update), <code>requirements.txt</code> or <code>pyproject.toml</code>. Private libraries are built here, offline from GitHub, from the source stage fetched. Code repositories are unpacked read-only under <code>{code}</code>.</li>
+<li>Copies the repository to a read-only folder and runs from there, so nothing can corrupt your source mid-run. Runs <code>run.setup</code> (for example <code>sudo apt-get install -y r-base</code>), then your command, with these guards:
+<ul>
+<li>Plots go to files: <code>MPLBACKEND=Agg</code> and no display, so a headless run never crashes on a window. A <code>plt.show()</code> therefore saves nothing; if <code>{out}</code> ends up empty, the record warns <code>no_output_files</code>.</li>
+<li>No core oversubscription: OpenMP, OpenBLAS, MKL, NumExpr, BLIS, and vecLib are each limited to one thread per process; <code>ODA_CORES</code> says how many CPUs you have for your own parallelism.</li>
+<li>An isolated output folder, <code>{out}</code>, outside the repository. Keyboard input is closed, so an <code>input()</code> fails instead of hanging.</li>
+<li>At <code>run.timeout_minutes</code>, the command's whole process group gets SIGTERM, 20 seconds' grace, then SIGKILL, and leftovers are killed so nothing writes later.</li>
+</ul></li>
+<li>Reports the exit code, timings, number of files written, the runner image and Python, and every installed package with where it came from. Whatever was written, partial outputs included, is handed on as <code>oda-out</code>.</li>
+</ol>
+<h4>3. record (15-minute job limit; the only job that can write)</h4>
+<ol>
+<li>Sorts every output into committed, published, archived or not saved (<a href="#tiers">where each output goes</a>), and decides the reproducibility label.</li>
+<li>Uploads the rest as the artifact <code>oda-archive-&lt;run id&gt;</code>, with a provisional copy of the record; with <strong>keep</strong>, also attaches it to a permanent release <code>run-&lt;run id&gt;</code>.</li>
+<li>Writes the final <code>run_record.json</code>, validated against its schema (an invalid record is refused, never written).</li>
+<li>Commits only this run's results folder, any publish folders (successful runs only) and, under <code>lock: auto</code>, <code>uv.lock</code>, as <code>github-actions[bot]</code>. If another commit landed meanwhile, it replays this run's files on top, up to five tries, never merging line by line.</li>
+<li>As its last step, deletes the staged data and library source artifacts. Record runs even when stage or analyze failed or was cancelled.</li>
+</ol>
+<p>A saved analysis pushed to a branch other than the default (as Claude Code on the web does) has one more short job, <strong>land</strong>: from the default branch's checkout, it copies that analysis's files and this run's results folder onto the default branch and pushes, as <code>github-actions[bot]</code>. It runs nothing that was pushed, touches only <code>analyses/&lt;name&gt;/</code>, never removes a file or another run's results, and never fails the run: if the push is refused, the results stay on the session's branch with a warning.</p>
+<h3 id="record"><code>run_record.json</code></h3>
+<p>Written by record and validated against a published schema before it is saved. Each field says which job supplied it; only the runner, package list, exit code, analyze timings, and files written come from analyze, so they are only as trustworthy as your own dependencies. ODA never stores your data in it, only fingerprints (about 160 bytes per input file: roughly 100 KB for 600 files).</p>
+<div class="tw wide"><table>
+<thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>run_record</code></td><td>Format version, always 1</td></tr>
+<tr><td><code>created_at</code></td><td>When record wrote the file (UTC)</td></tr>
+<tr><td><code>run</code></td><td><code>id</code>, <code>attempt</code>, <code>url</code>, <code>event</code> (<code>workflow_dispatch</code>, <code>schedule</code> or <code>push</code>), <code>triggered_by</code> (the GitHub account), <code>workflow_ref</code></td></tr>
+<tr><td><code>repo</code></td><td><code>name</code>, <code>commit</code> (the exact code that ran, 40 hex characters), <code>ref</code></td></tr>
+<tr><td><code>oda</code></td><td>ODA's <code>version</code> and <code>commit</code></td></tr>
+<tr><td><code>profile</code></td><td><code>name</code>, <code>config_path</code>, <code>config_sha256</code>, <code>config_text</code> (the whole config, copied in)</td></tr>
+<tr><td><code>dev</code></td><td>Whether the run was marked exploratory</td></tr>
+<tr><td><code>reproducibility</code></td><td><code>label</code>, <code>reason</code> (one sentence), <code>lockfile</code></td></tr>
+<tr><td><code>runner</code></td><td><code>image</code>, <code>image_version</code>, <code>os</code>, <code>arch</code>, <code>python</code></td></tr>
+<tr><td><code>packages</code></td><td>Every installed package: <code>name</code>, <code>version</code>, <code>source</code> (<code>index</code>, <code>git</code>, <code>path</code> or <code>url</code>), <code>url</code>, <code>commit</code></td></tr>
+<tr><td><code>private_libraries</code></td><td>Each library's <code>repo</code> and the <code>commit</code> stage fetched</td></tr>
+<tr><td><code>code_repos</code></td><td>Each code repository's <code>repo</code>, <code>commit</code> and whether it was <code>pinned</code></td></tr>
+<tr><td><code>inputs</code></td><td><code>source</code>, <code>count</code>, <code>total_bytes</code>, <code>expect_files</code>, <code>manifest_sha256</code> (one fingerprint of the whole input), and <code>files</code>: each file's <code>path</code>, <code>size</code>, <code>sha256</code></td></tr>
+<tr><td><code>status</code></td><td><code>success</code>, <code>failed</code>, <code>timeout</code> or <code>cancelled</code></td></tr>
+<tr><td><code>exit_code</code></td><td>The command's exit code, or null if it never ran (for example after a failed install)</td></tr>
+<tr><td><code>timings</code></td><td><code>stage_seconds</code>, <code>analyze_seconds</code>, <code>command_seconds</code>, <code>record_seconds</code></td></tr>
+<tr><td><code>outputs</code></td><td><code>files_written</code>, <code>results_dir</code>, <code>committed</code> (path, size, SHA-256 each), <code>committed_bytes</code>, <code>published</code>, <code>archive</code> (name, size, expiry, excluded files, file list), <code>release</code> (tag and link)</td></tr>
+<tr><td><code>warnings</code></td><td>A list of <code>{code, message}</code>; see the table below</td></tr>
+</tbody></table></div>
+<p class="small">Status rules: <code>cancelled</code> if a job was cancelled; <code>failed</code> if stage did not succeed; <code>timeout</code> if the command hit its limit; <code>success</code> if analyze succeeded; otherwise <code>failed</code>.</p>
+
+<h3 id="labelrules">Reproducibility label rules</h3>
+<p>Applied in order; the first that matches decides. A <code>recorded</code> run also writes <code>oda-lock.txt</code>, and warns <code>packages_changed</code> when its software differs from the previous run of the same profile (profile runs only).</p>
+<ol>
+<li>The run is marked dev (Run form, <code>oda run --dev</code>, or <code>dev: true</code>): <strong>dev</strong>.</li>
+<li>The dependency file is a <code>uv.lock</code>: <strong>recorded</strong> if the lock was updated during this run (<code>lock: auto</code>; the next run is locked), if the lock is missing, or if any installed package's version is not one the lock lists for it (for example something <code>run.setup</code> added); otherwise <strong>locked</strong>. A universal lock may list several versions of one package, one per Python range; any of them counts.</li>
+<li>No dependency file and nothing installed beyond Python: <strong>locked</strong>.</li>
+<li>A requirements or pyproject entry points at a git branch rather than a commit: <strong>dev</strong>.</li>
+<li>Any installed package (other than a local path install) not pinned exactly (<code>==</code> version, git commit or exact URL): <strong>recorded</strong>. Otherwise <strong>locked</strong>.</li>
+<li>Finally, a code repository that follows its branch instead of a pinned commit turns <strong>locked</strong> into <strong>recorded</strong>.</li>
+</ol>
+
+<h3 id="warnings">Warnings</h3>
+<div class="tw wide"><table>
+<thead><tr><th>Code</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td><code>install_failed</code></td><td>The lock was stale or missing, a package failed to install, or a code repository could not be unpacked. The command did not run.</td></tr>
+<tr><td><code>setup_failed</code></td><td><code>run.setup</code> failed or timed out.</td></tr>
+<tr><td><code>no_output_files</code></td><td><code>{out}</code> is empty after the command: usually a <code>plt.show()</code> that should be a save.</td></tr>
+<tr><td><code>packages_changed</code></td><td>A <code>recorded</code> profile run whose software differs from the last run of the same profile: compare numbers with care.</td></tr>
+<tr><td><code>lock_updated</code></td><td><code>lock: auto</code> updated and committed <code>uv.lock</code>; the message lists the package changes.</td></tr>
+<tr><td><code>lock_not_committed</code></td><td>An updated lock was not committed: not handed over, not a valid lock file (over 5 MB or not TOML), or someone changed it on the branch during the run.</td></tr>
+<tr><td><code>commit_cap_exceeded</code></td><td>The files named for committing exceed a size cap: only the record was committed, the rest is in the archive, and the job fails.</td></tr>
+<tr><td><code>figures_not_committed</code></td><td>Some figures did not fit in the caps; they are in the archive only.</td></tr>
+<tr><td><code>large_committed_file</code></td><td>A committed file is over 5 MB.</td></tr>
+<tr><td><code>publish_skipped</code></td><td>The run did not succeed, so publish folders were left as they were.</td></tr>
+<tr><td><code>publish_refused</code></td><td>A publish path in the repository is a link, or a folder where a file belongs.</td></tr>
+<tr><td><code>reserved_name</code></td><td>The command wrote its own <code>run_record.json</code> or <code>oda-lock.txt</code> at the top of <code>{out}</code>; archived as <code>from-command/...</code></td></tr>
+<tr><td><code>symlink_skipped</code></td><td>A link in <code>{out}</code> was skipped, never followed.</td></tr>
+<tr><td><code>oda_files_edited</code></td><td>ODA's generated files differ from the manifest written at setup.</td></tr>
+<tr><td><code>fetch_only</code></td><td>The run was a fetch: files are in the release, not the repository.</td></tr>
+<tr><td><code>analyze_report_invalid</code></td><td>analyze reported a value that does not fit the schema; it was left out.</td></tr>
+<tr><td><code>stage_report_invalid</code></td><td>stage's list of libraries or code repositories did not fit the schema.</td></tr>
+</tbody></table></div>
+
+<h3 id="commands">The <code>oda</code> command</h3>
+<p>Install with <code>uv tool install odaflow</code> (Python 3.11 or newer, which uv provides). Everything goes through your own <code>gh</code> login.</p>
+<div class="tw wide"><table>
+<thead><tr><th>Command</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>oda --version</code></td><td>Prints <code>oda 1.0.1</code></td></tr>
+<tr><td><code>oda validate [path]</code></td><td>Checks <code>oda.yml</code> and explains problems; <code>--print-config</code> shows it with defaults filled in; <code>--format text|github</code></td></tr>
+<tr><td><code>oda init</code></td><td>Sets ODA up in a new, empty repository (<a href="#routeC">section 4</a>); starts the dry run only; <code>--key</code>, <code>--paste-key</code>, <code>--remote</code>, <code>--no-push</code>, <code>--no-dry-run</code>; folders from the prompt or <code>ODA_FOLDER_ID</code></td></tr>
+<tr><td><code>oda lock</code></td><td>Brings <code>uv.lock</code> in line with <code>pyproject.toml</code></td></tr>
+<tr><td><code>oda library add owner/repo</code></td><td>Read-only deploy key for a private package.</td></tr>
+<tr><td><code>oda code add owner/repo</code></td><td>Read-only deploy key for a private code repository.</td></tr>
+<tr><td><code>oda run [profile]</code></td><td>Starts a run; <code>--keep</code>, <code>--dev</code>, <code>--dry-run</code>, <code>--wait</code>; prints the run id and link.</td></tr>
+<tr><td><code>oda status [run id]</code></td><td>Without an id, the last ten ODA runs of every kind (Run button, <code>oda run</code>, chat-saved analyses, schedules); with an id, any run's jobs and record summary.</td></tr>
+<tr><td><code>oda wait [run id]</code></td><td>Follows a run to the end; without an id, the latest main-workflow run, so give the id for a chat-saved analysis or schedule. Exit 0 on success, 1 otherwise.</td></tr>
+<tr><td><code>oda fetch [run id]</code></td><td>Downloads a kept run's release, or its archive, into <code>oda-runs/&lt;id&gt;/</code>; with <code>--files "&lt;patterns&gt;"</code>, starts a fetch, waits, and unpacks it.</td></tr>
+<tr><td><code>oda schedule</code></td><td>Writes <code>.github/workflows/schedule-&lt;name&gt;.yml</code> (<code>--name</code>, <code>--cron</code>, <code>--analysis</code> or <code>--profile</code>, <code>--branch</code>; inside the repository it writes there, elsewhere <code>--write &lt;folder&gt;</code> names the repository folder), or with <code>--repo</code> prints a prefilled link.</td></tr>
+</tbody></table></div>
+
+<h3>Where to find things</h3>
+<ul>
+<li>ODA, its schemas and the skill: <a href="https://github.com/thirteenbillion/oda">github.com/thirteenbillion/oda</a></li>
+<li>The client: <code>odaflow</code> on PyPI, command <code>oda</code></li>
+<li>The browser template: <a href="https://github.com/thirteenbillion/oda-template">github.com/thirteenbillion/oda-template</a></li>
+<li>The skill for claude.ai: <code>oda.skill</code> on the <a href="https://github.com/thirteenbillion/oda/releases/latest">latest release</a></li>
+</ul>
+
+<h3 id="licence">License</h3>
+<p>ODA is licensed under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>: free for any noncommercial purpose, including personal research and use by universities, charities, public research organizations, and government institutions, whatever their funding. Commercial use needs permission from the copyright holder, thirteenbillion (<a href="https://github.com/thirteenbillion">github.com/thirteenbillion</a>). The license covers ODA's software, not your results or your own code. The figure font, TeX Gyre Heros, is under the GUST Font License.</p>
+</section>
+
+<footer>Introduction to ODA, version 1.0.1. Andrew Yang, 30 December 2026. Copyright (c) 2026 thirteenbillion.</footer>
+</div></main>
+
+</html>

@@ -1,0 +1,36 @@
+# The documented example oda.yml. It must always validate.
+oda: 1                       # format version; leave as 1
+name: dopamine-sensitivity
+
+run:
+  command: python analysis/run.py --data {data} --out {out} --config {config}
+  python: "3.11"             # keep the quotes (see below)
+  install: uv.lock           # made by oda init; or requirements.txt / pyproject.toml
+  timeout_minutes: 120
+  setup: ""                  # optional: extra install commands, e.g. for R
+  private_libraries: []      # optional: e.g. ["you/yourlib"] (§7)
+
+lock: manual                 # manual (oda lock) | auto (ODA keeps the lock for you)
+
+profiles:                    # the first one listed is the default
+  quick:
+    config: configs/quick.yml
+  full:
+    config: configs/full.yml
+
+data:
+  source: drive              # v1: drive | repo | none
+  include: ["**/*.csv"]
+  exclude: ["experiments_runs/**"]
+  expect_files: [50, 5000]
+
+outputs:
+  commit: ["summary/**", "figures/*.png"]
+  commit_max_mb: 25          # total per run
+  commit_max_file_mb: 50     # any single file
+  archive_exclude: ["**/*.npz"]
+  retention_days: 90
+  keep: false                # true = also save the full archive permanently (§6)
+
+schedule: weekly             # optional
+dev: false                   # optional
