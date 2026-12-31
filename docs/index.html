@@ -160,6 +160,9 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-si
   .tw:has(table.keep){break-inside:avoid}
   figcaption{break-before:avoid}
   h3 + p, h4 + p{break-before:avoid}
+  .pb{break-before:page}
+  .zone.pb{break-inside:avoid}
+  .grid .card.span{grid-column:1/-1}
 
   #security .grid .card{break-inside:auto}
   h3,h4{break-after:avoid}
@@ -281,7 +284,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-si
 </dl>
 </div>
 
-<div class="zone">
+<div class="zone pb">
 <h3>Where to start</h3>
 <div class="grid" style="margin:8px 0 0">
 <div><h4>Using ODA for your own data</h4><p>Sections 1 to 5, then <a href="#failing">10</a> when something fails. Section 3's list and section 5's chat example show what daily use looks like.</p></div>
@@ -388,7 +391,8 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-si
 <div class="grid">
 <div class="card"><h4>A GitHub account</h4><p><a href="https://github.com">github.com</a>; the free plan is enough. This is where runs happen and results are kept. You do not need to make the repository in advance. On routes A and C you also need <strong>git</strong> on your computer.</p></div>
 <div class="card"><h4>A Google Cloud project</h4><p>Only for data in Google Drive. It holds the service account whose key lets the repository read the folders you share with it.</p></div>
-<div class="card"><h4>A Claude account</h4><p>Where requests are made and read. Claude Code (on your computer, on the web, or in the Claude mobile app) is the recommended surface and needs a paid Claude plan that includes it; which plans include Claude Code, skills, and connectors is set by Anthropic and by your organization's settings. <a href="#surfaces">Section 5</a> compares the surfaces.</p></div>
+<div class="card span">
+<h4>A Claude account</h4><p>Where requests are made and read. Claude Code (on your computer, on the web, or in the Claude mobile app) is the recommended surface and needs a paid Claude plan that includes it; which plans include Claude Code, skills, and connectors is set by Anthropic and by your organization's settings. <a href="#surfaces">Section 5</a> compares the surfaces.</p></div>
 </div>
 
 <h3 id="google">Google Drive: the service account</h3>
@@ -455,7 +459,7 @@ oda init --key "$HOME/Downloads/key.json"
 oda wait
 oda run --wait</code></pre>
 
-<h3>What <code>oda init</code> does</h3>
+<h3 class="pb">What <code>oda init</code> does</h3>
 <ol>
 <li>Checks every input before writing anything: that you are in a git repository, that <code>gh</code> is logged in, that the repository is empty, and that the key is a real service-account key (stored as one line of text, so GitHub can hide it in logs).</li>
 <li>Asks for folder links, hidden as you type where the terminal allows, until you press Enter (up to eight), or reads them from <code>ODA_FOLDER_ID</code>.</li>
@@ -466,7 +470,7 @@ oda run --wait</code></pre>
 </ol>
 <p class="small">Options: <code>--key &lt;file&gt;</code>, <code>--paste-key</code>, <code>--remote &lt;rclone remote&gt;</code>, <code>--no-push</code>, <code>--no-dry-run</code>. Running <code>oda init</code> again in a set-up project refreshes ODA's generated files.</p>
 
-<h3 id="rclone">For data somewhere other than Google Drive</h3>
+<h3 class="pb" id="rclone">For data somewhere other than Google Drive</h3>
 <p>Drive is the recommended route: the service account can only read, and its login never expires. For data elsewhere, ODA reads <strong>one rclone remote</strong> per project (<code>data.source: rclone</code>). rclone is a free tool that copies files from about 70 storage services; a "remote" is one saved login to one of them. Its settings, one section as <code>rclone config show &lt;name&gt;</code> prints it, become the secret <code>DATA_RCLONE_CONF</code>; the folders to read are paths in it (<code>Lab data/FSCV</code>, or <code>/</code> for everything) in <code>DATA_FOLDER_ID</code>, <code>_2</code> ... Note: I have not measured these services on GitHub's computers yet.</p>
 <div class="tw wide"><table>
 <thead><tr><th>Where the data is</th><th>Works?</th><th>Notes</th></tr></thead>
@@ -491,7 +495,7 @@ oda run --wait</code></pre>
 <h3>Reading from several data folders</h3>
 <p>Each folder secret holds an ID or a full link, and one secret may hold several, separated by lines, spaces or commas; there are eight slots. With one folder, its files sit at the top of the data folder your code receives. With several, each folder's files go under a subfolder named after it, and the file patterns in <code>oda.yml</code> (<a href="#odayml">reference</a>) start with that name. What a project can ever read is exactly the folders shared with its service account; <code>oda.yml</code> only narrows within them.</p>
 
-<h3 id="libraries">Using your own code: private libraries and code repositories</h3>
+<h3 class="pb" id="libraries">Using your own code: private libraries and code repositories</h3>
 <p>Public packages need nothing special. Your own code can be copied into the project repository, or read from up to four of your private repositories, each through a <strong>read-only deploy key</strong> (a key that can read one repository and nothing else) that <code>oda library add</code> or <code>oda code add</code> creates with <code>ssh-keygen</code>: the public half goes on the library repository, titled <code>oda: &lt;project&gt; (LIB_KEY_n)</code>, the private half into the first free secret <code>LIB_KEY_1</code> to <code>LIB_KEY_4</code>. The repositories must belong to the same account or organization as the project repository. This needs route A or C: neither a claude.ai chat nor the browser can make a deploy key.</p>
 <div class="grid">
 <div class="card"><h4>An installable package</h4>
@@ -690,7 +694,7 @@ code_repos: ["you/scripts"]</code></pre>
 </figure>
 <p>Secrets are passed to the stage job alone, by name, never with GitHub's catch-all <code>secrets: inherit</code>. Inside stage, each secret exists only in the single step that uses it. Analyze, where your code and any library you named run, receives no secret at all, a read-only token that is not saved where your code could read it, and a read-only copy of the repository. Record, the only job that can write, executes nothing it was handed: it reads analyze's reports as data, checks each field against a schema, and refuses links.</p>
 
-<h3>The three jobs, in brief</h3>
+<h3 class="pb">The three jobs, in brief</h3>
 <p>Think of a core facility with three rooms. The request is not a room: it is a commit or a button press, and no runner is involved. <code>oda.yml</code>, the project's standing settings, says what to fetch, how to install and run the code, and what to keep; it changes only by a visible commit.</p>
 <div class="grid">
 <div class="card"><h4>stage: the clerk with the only key</h4><p>Checks <code>oda.yml</code> and writes the plan; fetches any private library at its locked commit without building it; copies the matching data files read-only with rclone; fingerprints every file and checks the count. Measured on a runner: 617 files, 447 MB, staged from Drive in 57 s.</p></div>
@@ -887,7 +891,7 @@ code_repos: ["you/scripts"]</code></pre>
 <li>Dependabot proposes updates to your locked packages.</li>
 </ul>
 
-<h3>What a malicious or mistaken script could and could not do</h3>
+<h3 class="pb">What a malicious or mistaken script could and could not do</h3>
 <div class="grid">
 <div class="card"><h4>Could</h4><ul>
 <li>Read the staged data and any private library source handed to analyze.</li>
@@ -907,7 +911,7 @@ code_repos: ["you/scripts"]</code></pre>
 <h3>Your gh login and Claude Code</h3>
 <p>On a computer, the <code>oda</code> command and Claude Code act through your own <code>gh</code> login, with your permissions on GitHub: whatever you can do in the repository, a Claude Code session you approve can do. Claude Code asks before running commands unless you have allowed them. Log out with <code>gh auth logout</code> on a shared machine.</p>
 
-<h3 id="where">Where your data goes</h3>
+<h3 class="pb" id="where">Where your data goes</h3>
 <p>Rows marked <em>external</em> describe another company's service; their terms and settings, not ODA, decide them. Check those terms and your agreement before using sensitive data.</p>
 <div class="tw wide"><table>
 <thead><tr><th>Where</th><th>What</th><th>How long</th></tr></thead>
@@ -1239,7 +1243,7 @@ dev: false</code></pre>
 <li>Finally, a code repository that follows its branch instead of a pinned commit turns <strong>locked</strong> into <strong>recorded</strong>.</li>
 </ol>
 
-<h3 id="warnings">Warnings</h3>
+<h3 class="pb" id="warnings">Warnings</h3>
 <div class="tw wide"><table>
 <thead><tr><th>Code</th><th>Means</th></tr></thead>
 <tbody>
